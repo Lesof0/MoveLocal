@@ -58,20 +58,22 @@
 </section>
 
 <!-- ============ 2 · ONBOARDING ============ -->
-<section class="scr" id="onboarding" aria-labelledby="t-onboarding">
+<!-- Fond : photos listées dans data-photos (séparées par des espaces), en fondu enchaîné toutes les 5 s.
+     Sans photo, le fond reste bleu nuit. Le texte se fait glisser à la main (pas d'avance auto : accessibilité). -->
+<section class="scr scr-photo" id="onboarding" aria-labelledby="t-onboarding">
+  <div class="bg-photos" aria-hidden="true" data-photos=""></div>
+  <p class="ob-brand" aria-hidden="true">
+    <svg viewBox="490 285 130 205"><line x1="564.5" y1="360" x2="508.5" y2="472" stroke="#4a86f7"/><line x1="601" y1="380" x2="562" y2="462" stroke="#9db8f5"/><circle cx="590" cy="313" r="22" fill="#4a86f7"/></svg>MoveLocal</p>
   <div class="carousel" id="carousel">
     <div class="slide" role="group" aria-label="1 sur 3">
-      <div class="illu" data-towers></div>
       <h1 id="t-onboarding">Découvre ta ville en courant</h1>
       <p class="lead">Badge les bornes NFC de La Rochelle et débloque des réductions chez les commerçants.</p>
     </div>
     <div class="slide" role="group" aria-label="2 sur 3">
-      <div class="illu product"><img class="float" src="bracelet.png" alt="Le bracelet MoveLocal, sans écran, en tissu noir avec un liseré bleu" width="640" height="640"></div>
       <h2>Ton bracelet fait le travail</h2>
       <p class="lead">Sans écran, il suit ton cœur, ton sommeil et tes pas, et valide les bornes d'un geste.</p>
     </div>
     <div class="slide" role="group" aria-label="3 sur 3">
-      <div class="illu illu-center" aria-hidden="true" data-gauge="50"></div>
       <h2>Colorie la ville, gagne des avantages</h2>
       <p class="lead">Chaque borne fait monter ton pourcentage de ville. À 50 % : −5 % chez Intersport.</p>
     </div>
@@ -126,8 +128,9 @@
   <div class="pair-stage" aria-hidden="true">
     <div class="radar"><i class="wave"></i><i class="wave"></i><i class="wave"></i><i class="sweep"></i>
       <span class="radar-core"><svg class="i"><use href="#i-bt"/></svg></span></div>
+    <span class="band-glow"></span>
     <span class="band-shadow"></span>
-    <img class="band-3d" src="bracelet.png" alt="" width="640" height="640">
+    <span class="band-3d"><img src="bracelet.png" alt="" width="640" height="640"><i class="shine"></i></span>
   </div>
   <p class="pair-status" role="status" aria-live="polite"></p>
 
