@@ -60,7 +60,7 @@ addEventListener("hashchange", () => show(location.hash.slice(1)));
 
 /* ---------- Rendu de chaque écran ---------- */
 const RENDER = {
-  lancement() { later(start, 2500); },
+  lancement() { later(start, 2600); },
 
   bienvenue() {
     $("#prenom").value = st.prenom;

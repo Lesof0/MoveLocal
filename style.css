@@ -65,15 +65,28 @@ h1:focus{outline:none}
 /* ---------- 1 · Lancement ---------- */
 .scr-splash{background:#0b1220;padding-bottom:calc(var(--bottom) + 32px)}
 .splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:none;color:#fff}
-.splash-mark{display:block;width:75px;height:auto;margin-bottom:20px;animation:rise .6s ease-out both}
-.splash h1{margin:0;line-height:0;animation:rise .6s .15s ease-out both}
+.splash{position:relative}
+/* Animation du logo (inspirée des lancements Bevel / WHOOP) : la foulée se trace, la tête rebondit,
+   un halo bat comme un cœur (côté santé), puis le nom se dévoile. État final = style de base (mouvement réduit OK). */
+.splash-mark{position:relative;display:block;width:84px;height:auto;margin-bottom:22px;overflow:visible}
+.splash-mark line{stroke-width:25;stroke-linecap:round;stroke-dasharray:1 1}
+.splash-mark .bar1{stroke:#4a86f7;animation:draw .45s .15s cubic-bezier(.3,.7,.3,1) both}
+.splash-mark .bar2{stroke:#2c4b8e;animation:draw .45s .32s cubic-bezier(.3,.7,.3,1) both}
+.splash-mark .dot{fill:#4a86f7;transform-box:fill-box;transform-origin:center;animation:hop .5s .62s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes hop{from{opacity:0;transform:translateY(-60%) scale(.4)}to{opacity:1;transform:none}}
+.splash-glow{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-190px 0 0 -130px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(74,134,247,.28),rgba(74,134,247,0) 65%);opacity:.6;animation:beat 1.2s .55s ease-out both}
+@keyframes beat{0%{opacity:0;transform:scale(.6)}25%{opacity:.9;transform:scale(1.08)}40%{transform:scale(.98)}55%{opacity:.8;transform:scale(1.04)}100%{opacity:.6;transform:scale(1)}}
+.splash h1{margin:0;line-height:0;animation:reveal .6s 1s cubic-bezier(.3,.7,.3,1) both}
 .splash-word{display:block;width:248px;height:auto}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.splash-foot{display:flex;flex-direction:column;align-items:center;gap:12px;color:#9fb4da;font-size:13px}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0);transform:translateX(-6px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.splash-foot{animation:fade .5s 1.4s both;display:flex;flex-direction:column;align-items:center;gap:12px;color:#9fb4da;font-size:13px}
 .dots{display:flex;gap:6px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--blue);opacity:.5;animation:blink 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes blink{50%{opacity:1}}
+@keyframes fade{from{opacity:0}}
 
 /* ---------- 2 · Onboarding ---------- */
 .carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;flex:1}

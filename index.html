@@ -40,7 +40,13 @@
 <!-- ============ 1 · LANCEMENT ============ -->
 <section class="scr scr-splash" id="lancement" aria-labelledby="t-lancement">
   <button class="splash" data-action="start" aria-label="Ouvrir MoveLocal">
-    <img class="splash-mark" src="logo-mark.png" alt="" width="75" height="110">
+    <span class="splash-glow" aria-hidden="true"></span>
+    <!-- Symbole du logo redessiné en vectoriel (mesuré sur « Proposition 1 – bleu nuit ») pour l'animer -->
+    <svg class="splash-mark" viewBox="490 285 130 205" aria-hidden="true">
+      <line class="bar1" pathLength="1" x1="564.5" y1="360" x2="508.5" y2="472"/>
+      <line class="bar2" pathLength="1" x1="601" y1="380" x2="562" y2="462"/>
+      <circle class="dot" cx="590" cy="313" r="22"/>
+    </svg>
     <h1 id="t-lancement"><img class="splash-word" src="logo-word.png" alt="MoveLocal, run your city" width="248" height="72"></h1>
   </button>
   <div class="splash-foot" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>La Rochelle</span></div>
