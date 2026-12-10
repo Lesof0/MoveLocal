@@ -4,86 +4,288 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoveLocal</title>
-<meta name="description" content="Cours, découvre et colore La Rochelle avec ton bracelet MoveLocal.">
-<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Cours, badge les bornes NFC et découvre La Rochelle avec ton bracelet MoveLocal.">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="MoveLocal">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- Icônes : <svg class="i"><use href="#i-nom"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-run" viewBox="0 0 24 24"><circle cx="15" cy="4.5" r="2"/><path d="M6 20l3-5 3 2 1-5 3 3h3M9 11l2-3 4 1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-7 4 5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
 <main id="app">
 
-<!-- Lancement -->
-<section class="scr on" id="s-splash" aria-labelledby="t-splash">
-  <div class="splash">
-    <img src="icon-512.png" alt="" width="120" height="120" class="logo">
-    <h1 id="t-splash">MoveLocal</h1>
-    <p class="mute">Tu as ton bracelet ? Connecte-le en 2 minutes et commence à colorer La Rochelle.</p>
+<!-- ============ 1 · LANCEMENT ============ -->
+<section class="scr scr-splash" id="lancement" aria-labelledby="t-lancement">
+  <button class="splash" data-action="start" aria-label="Ouvrir MoveLocal">
+    <svg class="splash-logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="45" cy="10" r="7"/><path d="M37 25L22 55"/><path class="b" d="M49 29L37 52"/></svg>
+    <h1 id="t-lancement">MoveLocal</h1>
+    <p class="tagline">RUN YOUR CITY</p>
+  </button>
+  <div class="splash-foot" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>La Rochelle</span></div>
+</section>
+
+<!-- ============ 2 · ONBOARDING ============ -->
+<section class="scr" id="onboarding" aria-labelledby="t-onboarding">
+  <div class="carousel" id="carousel">
+    <div class="slide" role="group" aria-label="1 sur 3">
+      <div class="illu" data-map="onboarding"></div>
+      <h1 id="t-onboarding">Découvre ta ville en courant</h1>
+      <p class="lead">Badge les bornes NFC de La Rochelle et débloque des réductions chez les commerçants.</p>
+    </div>
+    <div class="slide" role="group" aria-label="2 sur 3">
+      <div class="illu illu-center" aria-hidden="true"><span class="ring"><span>NFC</span></span></div>
+      <h2>Ton bracelet fait le travail</h2>
+      <p class="lead">Approche-le d'une borne : le passage est validé, sans sortir ton téléphone.</p>
+    </div>
+    <div class="slide" role="group" aria-label="3 sur 3">
+      <div class="illu illu-center" aria-hidden="true" data-gauge="50"></div>
+      <h2>Colorie la ville, gagne des avantages</h2>
+      <p class="lead">Chaque borne fait monter ton pourcentage de ville. À 50 % : −5 % chez Intersport.</p>
+    </div>
   </div>
+  <div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="actions">
-    <button class="btn" data-go="s-onb">Connecter mon bracelet</button>
+    <button class="btn" data-go="bienvenue">Commencer</button>
+    <button class="link" data-action="demo">J'ai déjà un compte</button>
   </div>
 </section>
 
-<!-- Onboarding : étape 1 sur 3 -->
-<section class="scr" id="s-onb" aria-labelledby="t-onb">
+<!-- Onboarding · étape 1 sur 3 : profil -->
+<section class="scr" id="bienvenue" aria-labelledby="t-bienvenue">
   <header class="top">
-    <button class="back" data-go="s-splash" aria-label="Retour">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <p class="step">Étape 1 sur 3</p>
+    <button class="icon-btn" data-go="onboarding" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step">Étape 1 sur 3</p><span class="spacer"></span>
   </header>
-  <div class="bar" aria-hidden="true"><i class="f"></i><i></i><i></i></div>
-
-  <h1 id="t-onb">Bienvenue sur MoveLocal</h1>
-  <p class="mute">Deux infos pour te proposer les bonnes bornes.</p>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i></i><i></i></div>
+  <h1 id="t-bienvenue">Bienvenue !</h1>
+  <p class="sub">Deux infos pour te proposer les bonnes bornes.</p>
 
   <label class="lbl" for="prenom">Ton prénom</label>
-  <input id="prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" placeholder="Ex. Thomas" maxlength="20">
+  <input id="prenom" type="text" autocomplete="given-name" autocapitalize="words" placeholder="Ex. Manon" maxlength="20">
 
-  <p class="lbl" id="lbl-profil">Ton niveau</p>
-  <div class="choices" role="radiogroup" aria-labelledby="lbl-profil">
-    <button class="choice" role="radio" aria-checked="false" data-p="debut">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c3-1 4-4 5-7s3-5 6-5"/><circle cx="17" cy="6" r="2"/></svg></span>
-      <span><b>Je débute</b><span class="mute">Bornes proches, boucles de 2 à 4 km.</span></span>
+  <p class="lbl" id="lbl-niveau">Ton niveau</p>
+  <div class="choices" role="radiogroup" aria-labelledby="lbl-niveau">
+    <button class="choice" role="radio" aria-checked="false" data-niveau="debut">
+      <span class="choice-ico"><svg class="i"><use href="#i-run"/></svg></span>
+      <span><b>Je débute</b><small>Bornes proches, boucles de 2 à 4 km.</small></span>
     </button>
-    <button class="choice" role="radio" aria-checked="false" data-p="confirme">
-      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-7 4 5"/></svg></span>
-      <span><b>Je cours déjà</b><span class="mute">Bornes à glisser dans tes sorties longues.</span></span>
+    <button class="choice" role="radio" aria-checked="false" data-niveau="confirme">
+      <span class="choice-ico"><svg class="i"><use href="#i-chart"/></svg></span>
+      <span><b>Je cours déjà</b><small>Bornes à glisser dans tes sorties longues.</small></span>
     </button>
   </div>
+  <div class="actions">
+    <button class="btn" id="bienvenue-next" data-go="appairage" disabled>Continuer</button>
+  </div>
+</section>
 
-  <div class="note">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-    <p><b>Pourquoi ta position ?</b> Seulement pour te montrer les bornes autour de toi. On te la demandera à l'étape 3, et tu pourras la couper dans ton profil.</p>
+<!-- ============ 3 · APPAIRAGE (étape 2 sur 3) ============ -->
+<!-- États (data-state) : permission → recherche → trouve → connecte, ou echec -->
+<section class="scr" id="appairage" aria-labelledby="t-appairage" data-state="permission">
+  <header class="top">
+    <button class="icon-btn" data-go="bienvenue" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step">Étape 2 sur 3</p><span class="spacer"></span>
+  </header>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></div>
+  <h1 id="t-appairage">Connecte ton bracelet</h1>
+  <p class="sub">Active le Bluetooth et approche le bracelet de ton téléphone.</p>
+
+  <div class="pair-visual" aria-hidden="true"><span class="halo"></span><span class="band"><span>M</span></span></div>
+  <p class="pair-status" role="status" aria-live="polite"></p>
+
+  <div class="note" data-show="permission">
+    <svg class="i"><use href="#i-bt"/></svg>
+    <p><b>Pourquoi le Bluetooth ?</b> Pour relier ton bracelet à l'app, rien d'autre.</p>
+  </div>
+  <div class="device" data-show="trouve connecte">
+    <span class="device-ico" aria-hidden="true"></span>
+    <span class="device-txt"><b>MoveLocal Band</b><small>ML-2047 · signal fort</small></span>
+    <span class="badge-ok" data-show="trouve"><i class="dot-ok"></i>Trouvé</span>
+    <span class="badge-ok" data-show="connecte"><svg class="i"><use href="#i-check"/></svg>Connecté</span>
+  </div>
+  <div class="note note-bad" data-show="echec">
+    <svg class="i"><use href="#i-info"/></svg>
+    <p><b>Bracelet introuvable.</b> Rapproche-le à moins d'un mètre, vérifie qu'il est chargé (voyant bleu), puis réessaie.</p>
   </div>
 
   <div class="actions">
-    <button class="btn" id="onbNext" disabled>Continuer</button>
+    <button class="btn" data-show="permission" data-action="bt-search">Autoriser le Bluetooth</button>
+    <button class="btn" data-show="recherche" disabled>Recherche…</button>
+    <button class="link" data-show="recherche" data-action="bt-fail">Mon bracelet n'apparaît pas</button>
+    <button class="btn" data-show="trouve" data-action="bt-connect">Connecter</button>
+    <button class="btn" data-show="connecte" data-go="position">Continuer</button>
+    <button class="btn" data-show="echec" data-action="bt-search">Réessayer</button>
+    <button class="link" data-show="permission trouve echec" data-action="aide">Besoin d'aide ?</button>
   </div>
 </section>
 
-<!-- Appairage : étape 2 sur 3 (prochain écran à construire) -->
-<section class="scr" id="s-pair" aria-labelledby="t-pair">
+<!-- Appairage · étape 3 sur 3 : position -->
+<section class="scr" id="position" aria-labelledby="t-position">
   <header class="top">
-    <button class="back" data-go="s-onb" aria-label="Retour">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-    </button>
-    <p class="step">Étape 2 sur 3</p>
+    <button class="icon-btn" data-go="appairage" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step">Étape 3 sur 3</p><span class="spacer"></span>
   </header>
-  <div class="bar" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></div>
-  <h1 id="t-pair">Connecte ton bracelet</h1>
-  <p class="mute">Écran en construction.</p>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></div>
+  <h1 id="t-position">Trouve les bornes autour de toi</h1>
+  <p class="sub">Ta position sert seulement à afficher les bornes proches et l'itinéraire.</p>
+  <div class="illu small" data-map="position"></div>
+  <ul class="checks">
+    <li><svg class="i"><use href="#i-check"/></svg>Utilisée seulement quand l'app est ouverte</li>
+    <li><svg class="i"><use href="#i-check"/></svg>Jamais revendue</li>
+    <li><svg class="i"><use href="#i-check"/></svg>Tu peux la couper dans ton profil</li>
+  </ul>
+  <div class="actions">
+    <button class="btn" data-action="geo-ok">Autoriser la position</button>
+    <button class="link" data-action="geo-later">Plus tard</button>
+  </div>
 </section>
 
+<!-- ============ 4 · ACCUEIL ============ -->
+<section class="scr has-tabs" id="accueil" aria-labelledby="t-accueil">
+  <header class="hello">
+    <div><h1 id="t-accueil">Bonjour <span data-bind="prenom"></span></h1><p class="date" data-bind="date"></p></div>
+    <button class="avatar" data-go="profil" aria-label="Mon profil"><span data-bind="initiale"></span></button>
+  </header>
+  <div class="card gauge-card">
+    <div data-gauge-live></div>
+    <p class="gauge-lbl">de La Rochelle explorée</p>
+  </div>
+  <dl class="stats">
+    <div><dd data-bind="km"></dd><dt>parcourus</dt></div>
+    <div><dd data-bind="pas"></dd><dt>pas</dt></div>
+    <div><dd data-bind="rewards"></dd><dt>récompenses</dt></div>
+  </dl>
+  <button class="next-card" data-go="detail">
+    <svg class="i pin" aria-hidden="true"><use href="#i-map"/></svg>
+    <span><small>Prochaine borne</small><b data-bind="next-nom"></b><em data-bind="next-dist"></em></span>
+    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+  </button>
+  <h2 class="h2">Autour de toi</h2>
+  <button class="mini-map" data-go="carte" aria-label="Ouvrir la carte des bornes"><span data-map="mini"></span></button>
+</section>
+
+<!-- ============ 5 · ACTION PRINCIPALE : valider une borne ============ -->
+<section class="scr scr-full" id="borne" aria-labelledby="t-borne">
+  <div class="map-full" data-map="borne"></div>
+  <button class="icon-btn floating" data-go="detail" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+  <p class="chip"><i class="dot-ok"></i><span data-bind="borne-chip"></span></p>
+  <div class="sheet">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="nfc" aria-hidden="true"><span class="ring"><span>NFC</span></span></div>
+    <h1 id="t-borne">Approche ton bracelet de la borne</h1>
+    <p class="sub center" role="status" aria-live="polite" data-bind="scan-msg"></p>
+    <button class="btn" data-action="scan">Valider le passage</button>
+  </div>
+</section>
+
+<!-- ============ 6 · DÉTAIL d'une borne ============ -->
+<section class="scr scr-full" id="detail" aria-labelledby="t-detail">
+  <div class="hero" aria-hidden="true" data-hero></div>
+  <button class="icon-btn floating" data-go="accueil" aria-label="Retour à l'accueil"><svg class="i"><use href="#i-back"/></svg></button>
+  <div class="detail-body">
+    <h1 id="t-detail" data-bind="d-nom"></h1>
+    <p class="tags"><span data-bind="d-type"></span><span data-bind="d-epoque"></span></p>
+    <dl class="rows">
+      <div><dt>Distance</dt><dd data-bind="d-dist"></dd></div>
+      <div><dt>À pied</dt><dd data-bind="d-pied"></dd></div>
+      <div><dt>Récompense</dt><dd class="blue">+5 % de ville</dd></div>
+    </dl>
+    <div class="palier">
+      <b data-bind="palier-txt"></b>
+      <span class="bar" aria-hidden="true"><i data-width="palier"></i></span>
+      <small data-bind="palier-reste"></small>
+    </div>
+    <div class="actions">
+      <button class="btn" data-go="borne">Y aller</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7 · CONFIRMATION ============ -->
+<section class="scr" id="confirmation" aria-labelledby="t-confirmation">
+  <div class="done-ico" aria-hidden="true"><span><svg class="i"><use href="#i-check"/></svg></span></div>
+  <h1 id="t-confirmation" class="center">Borne validée !</h1>
+  <p class="sub center" data-bind="c-sub"></p>
+  <span class="bar big" aria-hidden="true"><i data-width="pct"></i></span>
+  <p class="center blue strong" data-bind="c-pct"></p>
+  <div class="reward" data-show-if="reward">
+    <div><small>Récompense débloquée</small><b>−5 % chez Intersport</b><small>Valable 30 jours. Présente le QR code en caisse.</small></div>
+    <div class="qr" data-qr role="img" aria-label="QR code de la réduction (démo)"></div>
+  </div>
+  <p class="note" data-show-if="noreward"><svg class="i"><use href="#i-star"/></svg><span data-bind="c-next"></span></p>
+  <div class="actions">
+    <button class="btn" data-go="accueil">Continuer ma course</button>
+  </div>
+</section>
+
+<!-- ============ ONGLETS (base à compléter) ============ -->
+<section class="scr has-tabs" id="carte" aria-labelledby="t-carte">
+  <h1 id="t-carte">Carte des bornes</h1>
+  <div class="map-card" data-map="carte"></div>
+  <ul class="list" data-list="bornes"></ul>
+</section>
+
+<section class="scr has-tabs" id="defis" aria-labelledby="t-defis">
+  <h1 id="t-defis">Défis</h1>
+  <p class="sub">Exemples de défis de la semaine (prototype).</p>
+  <ul class="list" data-list="defis"></ul>
+</section>
+
+<section class="scr has-tabs" id="profil" aria-labelledby="t-profil">
+  <h1 id="t-profil">Profil</h1>
+  <div class="card row-card"><span class="avatar" aria-hidden="true"><span data-bind="initiale"></span></span><span><b data-bind="prenom"></b><small data-bind="niveau-txt"></small></span></div>
+  <h2 class="h2">Mon bracelet</h2>
+  <div class="device"><span class="device-ico" aria-hidden="true"></span><span class="device-txt"><b>MoveLocal Band</b><small>ML-2047</small></span><span class="badge-ok"><svg class="i"><use href="#i-check"/></svg>Connecté</span></div>
+  <h2 class="h2">Mes données</h2>
+  <label class="toggle"><span>Position pendant l'utilisation</span><input type="checkbox" role="switch" id="geo-toggle"></label>
+  <button class="btn ghost" data-action="export">Télécharger mes données</button>
+  <p class="fine">Tes données restent les tiennes (RGPD, Data Act) : tu peux les télécharger ou les effacer à tout moment.</p>
+  <button class="link" data-action="reset">Effacer mes données et recommencer</button>
+</section>
+
+<nav class="tabs" aria-label="Navigation principale">
+  <button data-go="accueil"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Accueil</button>
+  <button data-go="carte"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg>Carte</button>
+  <button data-go="defis"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg>Défis</button>
+  <button data-go="profil"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</button>
+</nav>
+
 </main>
+
+<!-- Aide (« Besoin d'aide ? ») -->
+<dialog id="aide" aria-labelledby="t-aide">
+  <div class="dlg-head"><h2 id="t-aide">Besoin d'aide ?</h2><button class="icon-btn" data-action="close" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <ol class="tips">
+    <li>Allume le Bluetooth dans les réglages du téléphone.</li>
+    <li>Appuie 3 secondes sur le bouton du bracelet : le voyant devient bleu.</li>
+    <li>Garde le bracelet à moins d'un mètre du téléphone.</li>
+  </ol>
+  <p class="fine">Le chat d'aide est un assistant IA et il le dit dès le premier message. Un conseiller humain prend le relais sur demande.</p>
+  <button class="btn" data-action="close">J'ai compris</button>
+</dialog>
+
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,37 +1,257 @@
-// MoveLocal PWA : navigation entre écrans + état gardé sur le téléphone.
-{
-  const KEY = "movelocal";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const st = load();
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
-  const $ = id => document.getElementById(id);
+// MoveLocal : prototype PWA (7 écrans du cours).
+// Ajouter un écran : 1) une <section class="scr" id="mon-ecran"> dans index.html,
+// 2) si besoin une fonction RENDER["mon-ecran"] ci-dessous, 3) un bouton data-go="mon-ecran".
+// Lien direct vers un écran (captures) : .../MoveLocal/#detail
+"use strict";
 
-  function go(id) {
-    document.querySelectorAll(".scr").forEach(s => s.classList.toggle("on", s.id === id));
-    st.screen = id; save();
-    const h = document.querySelector("#" + id + " h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
-  }
+/* ---------- Données de démo (valeurs simulées, hypothèses) ---------- */
+const BORNES = [
+  { id: "lanterne", nom: "Tour de la Lanterne", tags: ["Monument", "XVe siècle"], dist: "800 m", course: 5, pied: 10, n: 12, quartier: "Vieux-Port", x: 112, y: 150 },
+  { id: "chaine",   nom: "Tour de la Chaîne",   tags: ["Monument", "XIVe siècle"], dist: "650 m", course: 4, pied: 8,  n: 7,  quartier: "Vieux-Port", x: 168, y: 172 },
+  { id: "nicolas",  nom: "Tour Saint-Nicolas",  tags: ["Monument", "XIVe siècle"], dist: "700 m", course: 4, pied: 9,  n: 8,  quartier: "Vieux-Port", x: 214, y: 186 },
+  { id: "horloge",  nom: "Grosse Horloge",      tags: ["Porte de ville", "Centre-ville"], dist: "450 m", course: 3, pied: 6, n: 3, quartier: "Centre-ville", x: 236, y: 112 },
+];
+const DEFIS = [
+  { nom: "3 bornes cette semaine", info: "Débloque un badge", fait: 1, total: 3 },
+  { nom: "La boucle des tours", info: "Lanterne, Chaîne, Saint-Nicolas", fait: 0, total: 3 },
+  { nom: "Défie un ami", info: "Parrainage : 1 mois premium offert à vous deux", fait: 0, total: 1 },
+];
+const PAS = 5; // % de ville gagné par borne
+const PALIERS = [{ pct: 50, txt: "−5 % chez Intersport" }, { pct: 100, txt: "La Rochelle complète" }];
+const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, geo: false, pct: 45, km: 5.2, pas: 7500, rewards: 3, done: [], next: "lanterne", last: null };
 
-  // Onboarding : prénom + profil obligatoires avant de continuer
-  const next = $("onbNext"), prenom = $("prenom");
-  const check = () => { next.disabled = !(st.prenom && st.profil); };
-  prenom.value = st.prenom || "";
-  prenom.addEventListener("input", () => { st.prenom = prenom.value.trim(); save(); check(); });
-  document.querySelectorAll("[data-p]").forEach(c => {
-    c.setAttribute("aria-checked", String(st.profil === c.dataset.p));
-    c.addEventListener("click", () => {
-      st.profil = c.dataset.p; save();
-      document.querySelectorAll("[data-p]").forEach(x => x.setAttribute("aria-checked", String(x === c)));
-      check();
-    });
-  });
-  check();
-  next.addEventListener("click", () => go("s-pair"));
+/* ---------- État (gardé sur le téléphone) ---------- */
+const KEY = "movelocal-v2";
+let st = load();
+function load() { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { return { ...DEFAUT }; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-  document.addEventListener("click", e => { const t = e.target.closest("[data-go]"); if (t) go(t.dataset.go); });
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const bind = (k, v) => $$(`[data-bind="${k}"]`).forEach(e => { e.textContent = v; });
+const width = (k, pct) => $$(`[data-width="${k}"]`).forEach(e => { e.style.width = Math.min(100, pct) + "%"; });
+const fr = n => n.toLocaleString("fr-FR");
+const borne = id => BORNES.find(b => b.id === id) || BORNES[0];
+const palier = pct => PALIERS.find(p => p.pct > pct) || PALIERS[PALIERS.length - 1];
 
-  // Reprend l'écran où l'utilisateur s'était arrêté
-  if (st.screen && $(st.screen)) go(st.screen);
-
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+/* ---------- Navigation ---------- */
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function go(id, replace) {
+  if (replace) history.replaceState(null, "", "#" + id);
+  if (replace || location.hash === "#" + id) show(id); else location.hash = id;
 }
+function show(id) {
+  const scr = document.getElementById(id);
+  if (!scr || !scr.classList.contains("scr")) return go(st.ready ? "accueil" : "lancement", true);
+  timers.forEach(clearTimeout); timers = [];
+  $$(".scr").forEach(s => s.classList.toggle("on", s === scr));
+  scr.scrollTop = 0;
+  const tabs = $(".tabs");
+  tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
+  $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $('meta[name="theme-color"]').content = id === "lancement" ? "#4a86f7" : "#ffffff";
+  if (RENDER[id]) RENDER[id](scr);
+  const h = $("h1", scr);
+  if (h && id !== "lancement") { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+/* ---------- Rendu de chaque écran ---------- */
+const RENDER = {
+  lancement() { later(start, 1800); },
+
+  bienvenue() {
+    $("#prenom").value = st.prenom;
+    $$("[data-niveau]").forEach(c => c.setAttribute("aria-checked", String(c.dataset.niveau === st.niveau)));
+    $("#bienvenue-next").disabled = !(st.prenom && st.niveau);
+  },
+
+  appairage() { setPair(st.paired ? "connecte" : "permission"); },
+
+  accueil() {
+    const b = borne(st.next);
+    bind("prenom", st.prenom || "Manon");
+    bind("initiale", (st.prenom || "M")[0].toUpperCase());
+    const d = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+    bind("date", d[0].toUpperCase() + d.slice(1));
+    $("[data-gauge-live]").innerHTML = gauge(st.pct);
+    bind("km", fr(st.km) + " km"); bind("pas", fr(st.pas)); bind("rewards", fr(st.rewards));
+    $("[data-map=mini]").innerHTML = map({ pins: BORNES, me: true });
+    bind("next-nom", b.nom); bind("next-dist", `${b.dist} · ${b.course} min`);
+  },
+
+  detail() {
+    const b = borne(st.next), p = palier(st.pct), reste = Math.max(1, Math.ceil((p.pct - st.pct) / PAS));
+    $("[data-hero]").innerHTML = hero();
+    bind("d-nom", b.nom); bind("d-type", b.tags[0]); bind("d-epoque", b.tags[1]);
+    bind("d-dist", b.dist); bind("d-pied", b.pied + " min");
+    bind("palier-txt", `Palier ${p.pct} % : ${p.txt}`);
+    bind("palier-reste", reste === 1 ? "Plus qu'une borne !" : `Encore ${reste} bornes`);
+    width("palier", st.pct / p.pct * 100);
+  },
+
+  borne(scr) {
+    const b = borne(st.next);
+    scr.classList.remove("scan");
+    $("[data-action=scan]", scr).disabled = false;
+    bind("borne-chip", `Borne n°${b.n} · ${b.quartier}`);
+    bind("scan-msg", "Garde-le à moins de 2 cm de la borne.");
+    $("[data-map=borne]").innerHTML = map({ route: true, pins: [b], me: true });
+  },
+
+  confirmation() {
+    const l = st.last || { id: "lanterne", reward: true };
+    bind("c-sub", `${borne(l.id).nom} · +${PAS} %`);
+    bind("c-pct", `${st.pct} % de La Rochelle explorée`);
+    width("pct", st.pct);
+    $("[data-show-if=reward]").hidden = !l.reward;
+    $("[data-show-if=noreward]").hidden = !!l.reward;
+    bind("c-next", `Prochain palier : ${palier(st.pct).pct} % de la ville.`);
+    $("[data-qr]").innerHTML = qr();
+  },
+
+  carte() {
+    $("[data-map=carte]").innerHTML = map({ pins: BORNES, me: true });
+    $("[data-list=bornes]").innerHTML = BORNES.map(b => `<li><button data-borne="${b.id}">
+      <svg class="i" style="color:var(--blue)" aria-hidden="true"><use href="#i-map"/></svg>
+      <span class="grow"><b>${b.nom}</b><small>Borne n°${b.n} · ${b.dist}</small></span>
+      ${st.done.includes(b.id) ? '<span class="done">Validée</span>' : '<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>'}</button></li>`).join("");
+  },
+
+  defis() {
+    $("[data-list=defis]").innerHTML = DEFIS.map(d => `<li class="item"><span class="grow"><b>${d.nom}</b><small>${d.info}</small>
+      <span class="bar" aria-hidden="true"><i style="width:${d.fait / d.total * 100}%"></i></span></span>
+      <span class="done" style="color:var(--mute)">${d.fait}/${d.total}</span></li>`).join("");
+  },
+
+  profil() {
+    bind("prenom", st.prenom || "Manon");
+    bind("initiale", (st.prenom || "M")[0].toUpperCase());
+    bind("niveau-txt", st.niveau === "debut" ? "Je débute" : "Je cours déjà");
+    $("#geo-toggle").checked = st.geo;
+  },
+};
+
+/* ---------- Actions ---------- */
+function start() { go(st.ready ? "accueil" : "onboarding", true); }
+
+function setPair(state) {
+  const scr = $("#appairage");
+  scr.dataset.state = state;
+  $$("[data-show]", scr).forEach(e => { e.hidden = !e.dataset.show.split(" ").includes(state); });
+  $(".pair-status", scr).textContent = {
+    permission: "", recherche: "Recherche du bracelet…", trouve: "Bracelet trouvé.",
+    connecte: "Bracelet connecté !", echec: "Échec de la connexion.",
+  }[state];
+  if (state === "recherche") later(() => setPair("trouve"), 2500);
+}
+
+const ACTIONS = {
+  start,
+  demo() { st = { ...DEFAUT, prenom: "Manon", niveau: "confirme", ready: true, paired: true, geo: true }; save(); go("accueil"); },
+  "bt-search"() { setPair("recherche"); },
+  "bt-fail"() { timers.forEach(clearTimeout); setPair("echec"); },
+  "bt-connect"() { st.paired = true; save(); setPair("connecte"); },
+  "geo-ok"() {
+    st.geo = true; st.ready = true; save();
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 8000 });
+    go("accueil");
+  },
+  "geo-later"() { st.geo = false; st.ready = true; save(); go("accueil"); },
+  aide() { $("#aide").showModal(); },
+  close() { $("#aide").close(); },
+  scan(btn) {
+    const scr = $("#borne");
+    btn.disabled = true; scr.classList.add("scan");
+    bind("scan-msg", "Scan en cours… garde ton bracelet contre la borne.");
+    later(() => {
+      const avant = st.pct, b = st.next;
+      st.pct = Math.min(100, st.pct + PAS);
+      const reward = avant < 50 && st.pct >= 50;
+      if (reward) st.rewards += 1;
+      if (!st.done.includes(b)) st.done.push(b);
+      st.next = (BORNES.find(x => !st.done.includes(x.id)) || BORNES[0]).id;
+      st.last = { id: b, reward }; save();
+      if (navigator.vibrate) navigator.vibrate(80);
+      go("confirmation");
+    }, 1600);
+  },
+  export() {
+    const blob = new Blob([JSON.stringify({ app: "MoveLocal (prototype)", exporte_le: new Date().toISOString(), donnees: st }, null, 2)], { type: "application/json" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "movelocal-mes-donnees.json" });
+    a.click(); URL.revokeObjectURL(a.href);
+  },
+  reset() {
+    if (!confirm("Effacer tes données et recommencer la démo ?")) return;
+    st = { ...DEFAUT }; save(); go("lancement");
+  },
+};
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-action],[data-borne]");
+  if (!t || t.disabled) return;
+  if (t.dataset.borne) { st.next = t.dataset.borne; save(); return go("detail"); }
+  if (t.dataset.action) return ACTIONS[t.dataset.action](t);
+  go(t.dataset.go);
+});
+
+// Étape 1 : prénom + niveau obligatoires
+$("#prenom").addEventListener("input", e => { st.prenom = e.target.value.trim(); save(); RENDER.bienvenue(); });
+$$("[data-niveau]").forEach(c => c.addEventListener("click", () => { st.niveau = c.dataset.niveau; save(); RENDER.bienvenue(); }));
+$("#geo-toggle").addEventListener("change", e => { st.geo = e.target.checked; save(); });
+
+// Points du carrousel
+$("#carousel").addEventListener("scroll", e => {
+  const i = Math.round(e.target.scrollLeft / e.target.clientWidth);
+  $$(".pager i").forEach((d, j) => d.classList.toggle("on", i === j));
+}, { passive: true });
+
+/* ---------- Illustrations SVG ---------- */
+function pin(x, y, c = "#4a86f7") {
+  return `<g transform="translate(${x} ${y})"><path d="M0 0c-2-7-11-11-11-19a11 11 0 0 1 22 0c0 8-9 12-11 19z" fill="${c}"/><circle cy="-19" r="4.5" fill="#fff"/></g>`;
+}
+function map({ route = false, pins = [], me = false } = {}) {
+  return `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="360" height="260" fill="#eef1f6"/>
+  <path d="M0 200 Q90 175 150 205 T360 215 V260 H0z" fill="#cfe0fb"/>
+  <rect x="24" y="30" width="78" height="56" rx="10" fill="#d6efd9"/><rect x="250" y="40" width="80" height="50" rx="10" fill="#d6efd9"/>
+  <g stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none">
+    <path d="M-10 110 L370 96"/><path d="M60 -10 L150 270"/><path d="M200 -10 L230 200"/><path d="M-10 40 L370 150"/><path d="M290 -10 L320 210"/>
+  </g>
+  ${route ? '<path d="M80 230 L112 150 L170 128 L236 70 L300 40" stroke="#4a86f7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' : ""}
+  ${pins.map(b => pin(b.x, b.y, st.done.includes(b.id) ? "#15803d" : "#4a86f7")).join("")}
+  ${me ? '<circle cx="80" cy="230" r="16" fill="#4a86f7" opacity=".2"/><circle cx="80" cy="230" r="7" fill="#4a86f7" stroke="#fff" stroke-width="3"/>' : ""}
+</svg>`;
+}
+function gauge(pct) {
+  return `<svg class="gauge" viewBox="0 0 200 116" role="img" aria-label="${pct} % de La Rochelle explorée">
+  <path d="M20 106 A80 80 0 0 1 180 106" fill="none" stroke="#dce8fd" stroke-width="22"/>
+  <path d="M20 106 A80 80 0 0 1 180 106" fill="none" stroke="#4a86f7" stroke-width="22" pathLength="100" stroke-dasharray="${pct} 100"/>
+  <text x="100" y="98" text-anchor="middle" font-size="34">${pct} %</text></svg>`;
+}
+function hero() {
+  return `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMax slice">
+  <rect width="360" height="220" fill="#1e2b5c"/>
+  <g fill="#2f4a8a"><rect x="0" y="140" width="46" height="60"/><rect x="40" y="120" width="34" height="80"/><rect x="80" y="150" width="56" height="50"/>
+  <rect x="222" y="145" width="44" height="55"/><rect x="262" y="125" width="34" height="75"/><rect x="300" y="150" width="60" height="50"/></g>
+  <path d="M180 30 L186 70 L190 70 L190 92 L196 92 L196 200 L164 200 L164 92 L170 92 L170 70 L174 70z" fill="#9db8f5"/>
+  <rect y="196" width="360" height="24" fill="#263a75"/></svg>`;
+}
+function qr() {
+  let s = 7, r = () => (s = (s * 9301 + 49297) % 233280) / 233280, c = "";
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#0f1a33"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3" fill="#0f1a33"/>`;
+  for (let y = 0; y < 21; y++) for (let x = 0; x < 21; x++) {
+    const inFinder = (x < 8 && y < 8) || (x > 12 && y < 8) || (x < 8 && y > 12);
+    if (!inFinder && r() > 0.5) c += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  return `<svg viewBox="-1 -1 23 23" shape-rendering="crispEdges"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#0f1a33">${c}</g>${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}</svg>`;
+}
+
+// Illustrations statiques de l'onboarding
+$$("[data-map=onboarding],[data-map=position]").forEach(e => { e.innerHTML = map({ route: true, pins: BORNES.slice(0, 3), me: true }); });
+$$("[data-gauge]").forEach(e => { e.innerHTML = gauge(+e.dataset.gauge); });
+
+/* ---------- Démarrage ---------- */
+show(location.hash.slice(1) || "lancement");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
