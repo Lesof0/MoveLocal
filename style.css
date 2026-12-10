@@ -230,9 +230,17 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
 .toggle input:checked::after{transform:translateX(20px)}
 
 /* ---------- Bouton démo : repartir de zéro ---------- */
-.restart{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:20;width:44px;height:56px;border:0;
+.restart{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:20;width:44px;height:56px;border:0;
   border-radius:14px 0 0 14px;background:rgba(15,26,51,.6);color:#fff;display:grid;place-items:center;opacity:.7}
 .restart:active{opacity:1}
+.restart-txt{display:none}
+/* Ordinateur : le bouton sort de l'écran du téléphone, dans la zone grise à droite */
+@media (min-width:640px){
+  .restart{right:auto;left:calc(50% + 240px + 24px);width:auto;height:44px;padding:0 18px 0 14px;border-radius:999px;
+    display:flex;align-items:center;gap:8px;background:var(--ink);opacity:1;font-size:14px;font-weight:600}
+  .restart:hover{background:var(--btn)}
+  .restart-txt{display:inline}
+}
 
 /* ---------- Aide ---------- */
 dialog{width:min(440px,calc(100% - 32px));border:0;border-radius:var(--r-lg);padding:20px;color:var(--ink)}
