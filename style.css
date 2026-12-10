@@ -130,22 +130,50 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
 .checks li{display:flex;gap:10px;align-items:center}
 .checks .i{color:var(--ok)}
 
-/* Photos produit du bracelet : fond studio de la photo (#d3c4c3) prolongé autour */
-.illu.photo{background:#d3c4c3}
-.illu.photo img{display:block;width:100%;height:100%;object-fit:cover}
+/* Bracelet détouré (bracelet.png, fond transparent) sur un halo bleu doux */
+.illu.product{display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff 0,var(--blue-50) 55%,var(--blue-100) 100%);perspective:800px}
+.illu.product img{width:78%;height:auto;filter:drop-shadow(0 18px 18px rgba(15,26,51,.25))}
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:none}25%{transform:rotateY(16deg) translateY(-6px)}75%{transform:rotateY(-16deg) translateY(-6px)}}
 
-/* ---------- 3 · Appairage ---------- */
-.pair-photo{width:min(230px,62%);aspect-ratio:1;margin:16px auto 10px;border-radius:32px;overflow:hidden;background:#d3c4c3;
-  box-shadow:0 0 0 8px var(--blue-50)}
-.pair-photo img{display:block;width:100%;height:100%;object-fit:cover}
-[data-state=recherche] .pair-photo{animation:ping 1.4s ease-out infinite}
-@keyframes ping{0%{box-shadow:0 0 0 0 rgba(74,134,247,.45)}100%{box-shadow:0 0 0 22px rgba(74,134,247,0)}}
-[data-state=connecte] .pair-photo{box-shadow:0 0 0 8px #dcf3e3}
-[data-state=echec] .pair-photo,[data-state=refus] .pair-photo{box-shadow:0 0 0 8px var(--bad-50)}
+/* ---------- 3 · Appairage : radar qui cherche, puis le bracelet apparaît en tournant ---------- */
+.pair-stage{position:relative;width:260px;height:240px;margin:10px auto 6px;perspective:900px}
+.radar{position:absolute;inset:0;margin:auto;width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 31%,var(--blue-100) 31% 31.6%,transparent 31.6% 64%,var(--blue-100) 64% 64.6%,transparent 64.6%),var(--blue-50);
+  transition:opacity .4s,transform .4s;overflow:hidden}
+.wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--blue);opacity:0}
+.sweep{position:absolute;inset:0;border-radius:50%;opacity:0;background:conic-gradient(from 0deg,rgba(74,134,247,.45),rgba(74,134,247,0) 28%)}
+.radar-core{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:var(--btn);color:#fff;
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(47,111,232,.35)}
+.radar-core .i{width:28px;height:28px}
+[data-state=recherche] .sweep{opacity:1;animation:spin 1.8s linear infinite}
+[data-state=recherche] .wave{animation:wave 2.1s ease-out infinite}
+[data-state=recherche] .wave:nth-child(2){animation-delay:.7s}
+[data-state=recherche] .wave:nth-child(3){animation-delay:1.4s}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes wave{0%{transform:scale(.3);opacity:.8}100%{transform:scale(1);opacity:0}}
+[data-state=echec] .radar,[data-state=refus] .radar{background:var(--bad-50)}
+[data-state=echec] .radar-core,[data-state=refus] .radar-core{background:var(--bad)}
+/* Trouvé : le radar s'efface, le bracelet arrive en tournant puis flotte doucement */
+[data-state=trouve] .radar,[data-state=connecte] .radar{opacity:0;transform:scale(.85)}
+.band-3d,.band-shadow{display:none}
+.band-3d{position:absolute;left:50%;top:50%;width:250px;height:auto;margin:-125px 0 0 -125px;transform-style:preserve-3d;
+  animation:spinin 1.5s cubic-bezier(.15,.75,.25,1) both,float 5s 1.5s ease-in-out infinite}
+.band-shadow{position:absolute;left:50%;bottom:6px;width:170px;height:22px;margin-left:-85px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(15,26,51,.28),rgba(15,26,51,0) 70%);animation:fade .8s .5s both}
+[data-state=trouve] .band-3d,[data-state=connecte] .band-3d,[data-state=trouve] .band-shadow,[data-state=connecte] .band-shadow{display:block}
+@keyframes spinin{0%{opacity:0;transform:rotateY(-540deg) scale(.35)}35%{opacity:1}100%{opacity:1;transform:none}}
 @keyframes pulse{50%{transform:scale(1.06);opacity:.75}}
 .pair-status{text-align:center;font-weight:600;color:var(--mute);min-height:22px;margin-bottom:4px}
 .device{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;background:#fff}
-.device-img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#d3c4c3}
+.device-img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:contain;padding:3px;background:var(--blue-50)}
+/* Écran position : picto façon iOS au lieu d'une carte dessinée */
+.loc-hero{position:relative;width:180px;height:180px;margin:24px auto 20px;display:grid;place-items:center}
+.loc-hero .wave{animation:wave 2.4s ease-out infinite}
+.loc-hero .wave:nth-child(2){animation-delay:1.2s}
+.loc-hero span{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(160deg,#5b9bff,#2f6fe8);box-shadow:0 12px 30px rgba(47,111,232,.35)}
+.loc-hero svg{width:46px;height:46px;fill:#fff;margin:6px 0 0 -4px}
 
 /* ---------- Autorisations : santé, notifications ---------- */
 .metrics{list-style:none;display:grid;gap:4px;margin:18px 0 4px}
@@ -270,7 +298,7 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
 .restart-txt{display:none}
 /* Ordinateur : le bouton sort de l'écran du téléphone, dans la zone grise à droite */
 @media (min-width:640px){
-  .restart{right:auto;left:calc(50% + 240px + 24px);width:auto;height:44px;padding:0 18px 0 14px;border-radius:999px;
+  .restart{right:auto;left:calc(50% + 196.5px * var(--s,1) + 44px);width:auto;height:44px;padding:0 18px 0 14px;border-radius:999px;
     display:flex;align-items:center;gap:8px;background:var(--ink);opacity:1;font-size:14px;font-weight:600}
   .restart:hover{background:var(--btn)}
   .restart-txt{display:inline}
@@ -323,6 +351,26 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
 .ios-row input:checked{background:#34c759}
 .ios-row input:checked::after{transform:translateX(20px)}
 .ios-cap{font-size:13px;color:rgba(60,60,67,.6);text-transform:none;text-align:left;margin:22px 16px 6px;line-height:1.35}
+
+/* ---------- Ordinateur : l'app tourne dans un iPhone (393 × 852 pt, Dynamic Island) ----------
+   Sur un vrai téléphone rien de tout ça ne s'affiche : c'est iOS qui dessine la barre d'état. */
+.sb,.island,.home-ind{display:none}
+@media (min-width:640px){
+  body{background:radial-gradient(ellipse at 50% 35%,#f5f6f8,#d9dce2)}
+  #app{--top:54px;--bottom:22px;position:absolute;left:50%;top:50%;width:393px;height:852px;max-width:none;margin:-426px 0 0 -196.5px;
+    border-radius:56px;transform:scale(var(--s,1));
+    box-shadow:0 0 0 11px #0c0c0e,0 0 0 13px #48484c,0 0 0 15px #1d1d20,0 40px 80px rgba(15,26,51,.35)}
+  .sb{display:flex;position:absolute;top:0;left:0;right:0;height:54px;z-index:40;align-items:center;justify-content:space-between;
+    padding:2px 34px 0 52px;color:#000;pointer-events:none}
+  .sb-time{font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .sb-ico{display:flex;align-items:center;gap:6px}
+  .sb-ico svg{height:12px;width:auto;fill:currentColor}
+  .sb-ico svg:last-child{height:13px}
+  .island{display:block;position:absolute;top:11px;left:50%;width:125px;height:37px;margin-left:-62.5px;border-radius:20px;background:#000;z-index:41}
+  .home-ind{display:block;position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#000;z-index:41;pointer-events:none}
+  body[data-scr=lancement] .sb,body[data-scr=detail] .sb{color:#fff}
+  body[data-scr=lancement] .home-ind{background:#fff}
+}
 
 /* ---------- Aide ---------- */
 dialog{width:min(440px,calc(100% - 32px));border:0;border-radius:var(--r-lg);padding:20px;color:var(--ink)}

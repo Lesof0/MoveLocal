@@ -51,6 +51,7 @@ function show(id) {
   tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
   $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $(".restart").hidden = id === "lancement";
+  document.body.dataset.scr = id; // couleur de la barre d'état du faux iPhone
   fermerIos();
   if (id === "position") chargerLeaflet().catch(() => {}); // précharge la vraie carte
   $('meta[name="theme-color"]').content = id === "lancement" ? "#0b1220" : "#ffffff";
@@ -299,7 +300,7 @@ function iosSante() {
 }
 
 /* ---------- Vraie carte (Leaflet + OpenStreetMap, chargée seulement quand il faut) ---------- */
-const ICI = [46.1586, -1.1523]; // démo : quai Duperré, Vieux-Port de La Rochelle (là où sont les bornes)
+const ICI = [46.13973, -1.15269]; // démo : IAE La Rochelle (bâtiment OpenStreetMap), position simulée, aucune vraie demande
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
 let leaflet = null;
 function chargerLeaflet() {
@@ -318,16 +319,9 @@ async function vraieCarte(el) {
     maxZoom: 19,
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(m);
-  const halo = L.circleMarker(ICI, { radius: 22, stroke: false, fillColor: "#007aff", fillOpacity: .16 }).addTo(m);
-  const moi = L.circleMarker(ICI, { radius: 7, color: "#fff", weight: 3, fillColor: "#007aff", fillOpacity: 1 }).addTo(m);
+  L.circleMarker(ICI, { radius: 22, stroke: false, fillColor: "#007aff", fillOpacity: .16 }).addTo(m);
+  L.circleMarker(ICI, { radius: 7, color: "#fff", weight: 3, fillColor: "#007aff", fillOpacity: 1 }).addTo(m);
   m.setView(ICI, 16);
-  // Si le navigateur a déjà donné la position, on montre l'endroit exact (sans 2e demande).
-  if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(p => {
-    if (p.state === "granted") navigator.geolocation.getCurrentPosition(pos => {
-      const c = [pos.coords.latitude, pos.coords.longitude];
-      halo.setLatLng(c); moi.setLatLng(c); m.setView(c, 16);
-    });
-  }).catch(() => {});
 }
 
 /* ---------- Illustrations SVG ---------- */
@@ -353,6 +347,19 @@ function gauge(pct) {
   <path d="M20 106 A80 80 0 0 1 180 106" fill="none" stroke="#4a86f7" stroke-width="22" pathLength="100" stroke-dasharray="${pct} 100"/>
   <text x="100" y="98" text-anchor="middle" font-size="34">${pct} %</text></svg>`;
 }
+// Slide 1 : les tours du Vieux-Port reliées par un parcours (pas de carte : la position est demandée plus tard)
+function towers() {
+  const tour = (x, w, h, c) => `<rect x="${x}" y="${200 - h}" width="${w}" height="${h}" rx="3" fill="${c}"/><path d="M${x - 3} ${200 - h}h${w + 6}l-${w / 2 + 3} -${w * .9}z" fill="${c}"/>`;
+  return `<svg viewBox="0 0 360 288" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dce8fd"/><stop offset="1" stop-color="#f6f8fc"/></linearGradient></defs>
+  <rect width="360" height="288" fill="url(#ciel)"/><circle cx="292" cy="62" r="26" fill="#fff" opacity=".9"/>
+  ${tour(58, 34, 118, "#2c4b8e")}${tour(150, 46, 92, "#4a86f7")}${tour(262, 30, 140, "#2c4b8e")}
+  <rect y="198" width="360" height="90" fill="#c4d8fc"/><path d="M0 222q30-8 60 0t60 0 60 0 60 0 60 0 60 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+  <path d="M40 262 C90 250 110 214 75 196 M75 196 C120 176 150 230 173 160 M173 160 C210 150 250 190 277 110" stroke="#0f1a33" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" fill="none"/>
+  ${pin(75, 70, "#15803d")}${pin(173, 100, "#15803d")}${pin(277, 52)}
+  <circle cx="40" cy="262" r="12" fill="#4a86f7" opacity=".25"/><circle cx="40" cy="262" r="6" fill="#4a86f7" stroke="#fff" stroke-width="3"/>
+</svg>`;
+}
 function hero() {
   return `<svg viewBox="0 0 360 220" preserveAspectRatio="xMidYMax slice">
   <rect width="360" height="220" fill="#1e2b5c"/>
@@ -372,9 +379,12 @@ function qr() {
 }
 
 // Illustrations statiques de l'onboarding
-$$("[data-map=onboarding],[data-map=position]").forEach(e => { e.innerHTML = map({ route: true, pins: BORNES.slice(0, 3), me: true }); });
+$$("[data-towers]").forEach(e => { e.innerHTML = towers(); });
 $$("[data-gauge]").forEach(e => { e.innerHTML = gauge(+e.dataset.gauge); });
 
 /* ---------- Démarrage ---------- */
+// Ordinateur : le faux iPhone (393 × 852) est réduit pour tenir dans la fenêtre
+function ajuster() { document.documentElement.style.setProperty("--s", Math.min(1, (innerHeight - 40) / 880, (innerWidth - 40) / 421).toFixed(3)); }
+addEventListener("resize", ajuster); ajuster();
 show(location.hash.slice(1) || "lancement");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
