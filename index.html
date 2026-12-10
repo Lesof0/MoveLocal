@@ -238,20 +238,46 @@
     <div><h1 id="t-accueil">Bonjour <span data-bind="prenom"></span></h1><p class="date" data-bind="date"></p></div>
     <button class="avatar" data-go="profil" aria-label="Mon profil"><span data-bind="initiale"></span></button>
   </header>
-  <div class="card gauge-card">
+
+  <!-- Forme du jour (inspiré de Bevel et WHOOP) : valeurs simulées -->
+  <ul class="rings" data-rings aria-label="Ta forme aujourd'hui"></ul>
+
+  <!-- La promesse MoveLocal : la ville qui se découvre, le palier et la borne du jour -->
+  <section class="card city" aria-label="Ta ville">
     <div data-gauge-live></div>
     <p class="gauge-lbl">de La Rochelle explorée</p>
+    <p class="palier-row"><b data-bind="h-palier"></b><small data-bind="h-reste"></small></p>
+    <span class="bar" aria-hidden="true"><i data-width="h-palier"></i></span>
+    <button class="next-card" data-go="detail">
+      <svg class="i pin" aria-hidden="true"><use href="#i-map"/></svg>
+      <span><small>Borne du jour</small><b data-bind="next-nom"></b><em data-bind="next-dist"></em></span>
+      <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+    </button>
+  </section>
+
+  <h2 class="h2">Ta santé</h2>
+  <div class="tiles">
+    <div class="tile"><span class="t-h"><svg class="i" style="color:#ff375f" aria-hidden="true"><use href="#i-heart"/></svg>FC au repos</span><b>54<small> bpm</small></b><em>2 de moins que ta moyenne</em></div>
+    <div class="tile"><span class="t-h"><svg class="i" style="color:#ff9500" aria-hidden="true"><use href="#i-run"/></svg>Distance</span><b data-bind="km"></b><em data-bind="pas-txt"></em></div>
+    <button class="tile wide trend lock" data-go="premium" data-pro="off">
+      <span class="t-h"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Premium</span></span>
+      <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".12"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#4a86f7" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <em>Débloque tes tendances : cœur, sommeil, énergie.</em>
+    </button>
+    <div class="tile wide trend" data-pro="on">
+      <span class="t-h"><svg class="i" style="color:var(--blue)" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours</span>
+      <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".12"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#4a86f7" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+      <em><b class="up">+6 %</b> depuis le mois dernier : tes nuits sont plus régulières.</em>
+    </div>
   </div>
-  <dl class="stats">
-    <div><dd data-bind="km"></dd><dt>parcourus</dt></div>
-    <div><dd data-bind="pas"></dd><dt>pas</dt></div>
-    <div><dd data-bind="rewards"></dd><dt>récompenses</dt></div>
-  </dl>
-  <button class="next-card" data-go="detail">
-    <svg class="i pin" aria-hidden="true"><use href="#i-map"/></svg>
-    <span><small>Prochaine borne</small><b data-bind="next-nom"></b><em data-bind="next-dist"></em></span>
-    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+
+  <button class="pro-card" data-go="premium" data-pro="off">
+    <span class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</span>
+    <b>Défis exclusifs et analyses avancées</b>
+    <small>À partir de 2,50 €/mois · l'essentiel reste gratuit</small>
+    <span class="pro-go">Découvrir<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span>
   </button>
+
   <h2 class="h2">Autour de toi</h2>
   <button class="mini-map" data-go="carte" aria-label="Ouvrir la carte des bornes"><span data-map="mini"></span></button>
 </section>
@@ -326,6 +352,7 @@
 <section class="scr has-tabs" id="profil" aria-labelledby="t-profil">
   <h1 id="t-profil">Profil</h1>
   <div class="card row-card"><span class="avatar" aria-hidden="true"><span data-bind="initiale"></span></span><span><b data-bind="prenom"></b><small data-bind="niveau-txt"></small></span></div>
+  <button class="pro-row" data-go="premium"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span><b>Abonnement</b><small data-bind="pro-txt"></small></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
   <h2 class="h2">Mon bracelet</h2>
   <div class="device"><img class="device-img" src="bracelet.png" alt="" width="44" height="44"><span class="device-txt"><b>MoveLocal Band</b><small>ML-2047</small></span><span class="badge-ok"><svg class="i"><use href="#i-check"/></svg>Connecté</span></div>
   <h2 class="h2">Mes données</h2>
@@ -333,6 +360,39 @@
   <button class="btn ghost" data-action="export">Télécharger mes données</button>
   <p class="fine">Tes données restent les tiennes (RGPD, Data Act) : tu peux les télécharger ou les effacer à tout moment.</p>
   <button class="link" data-action="reset">Effacer mes données et recommencer</button>
+</section>
+
+<!-- Premium (paywall façon Bevel) : comparatif gratuit / premium et formules. Prix : hypothèses du groupe. -->
+<section class="scr scr-pro" id="premium" aria-labelledby="t-premium">
+  <header class="top">
+    <button class="icon-btn" data-go="accueil" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><span class="spacer"></span>
+  </header>
+  <p class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</p>
+  <h1 id="t-premium">Va plus loin que la carte</h1>
+  <p class="sub">L'essentiel reste gratuit. Premium ajoute des défis exclusifs et des analyses avancées de ta forme.</p>
+  <table class="cmp">
+    <thead><tr><th scope="col"><span class="sr">Fonction</span></th><th scope="col">Gratuit</th><th scope="col">Premium</th></tr></thead>
+    <tbody data-offre></tbody>
+  </table>
+  <div data-pro="off">
+    <fieldset class="plans">
+      <legend class="sr">Choisis ta formule</legend>
+      <label class="plan"><input type="radio" name="plan" value="an" checked><span><b>Annuel</b><small>29,99 € par an, soit 2,50 €/mois</small></span><em class="save">−37 %</em></label>
+      <label class="plan"><input type="radio" name="plan" value="mois"><span><b>Mensuel</b><small>3,99 € par mois</small></span></label>
+    </fieldset>
+    <div class="actions">
+      <button class="btn" data-action="pro-buy" data-bind="pro-cta">S'abonner pour 29,99 €/an</button>
+      <p class="fine center">Sans engagement, résiliable à tout moment. Prototype : aucun paiement réel.</p>
+      <button class="link" data-go="defis">Parraine un ami : 1 mois offert à vous deux</button>
+    </div>
+  </div>
+  <div data-pro="on">
+    <div class="note"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><p><b>Premium est actif.</b> <span data-bind="pro-plan"></span></p></div>
+    <div class="actions">
+      <button class="btn" data-go="accueil">Voir mes analyses</button>
+      <button class="link" data-action="pro-stop">Résilier (démo)</button>
+    </div>
+  </div>
 </section>
 
 <nav class="tabs" aria-label="Navigation principale">

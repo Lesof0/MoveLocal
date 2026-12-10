@@ -15,10 +15,21 @@ const DEFIS = [
   { nom: "3 bornes cette semaine", info: "Débloque un badge", fait: 1, total: 3 },
   { nom: "La boucle des tours", info: "Lanterne, Chaîne, Saint-Nicolas", fait: 0, total: 3 },
   { nom: "Défie un ami", info: "Parrainage : 1 mois premium offert à vous deux", fait: 0, total: 1 },
+  { nom: "Inter-quartiers : Vieux-Port contre Minimes", info: "Fais gagner ton quartier ce week-end", fait: 0, total: 5, premium: true },
+  { nom: "La Rochelle médiévale", info: "Parcours thématique : 6 bornes, 7 km, l'histoire de chaque lieu", fait: 0, total: 6, premium: true },
+];
+// Comparatif de l'écran Premium : [fonction, incluse dans le gratuit ?]. Gratuit = carte, bornes, récompenses de base (Doc du groupe).
+const OFFRE = [
+  ["Carte, bornes NFC et % de ville", 1],
+  ["Récompenses des paliers (−5 % chez Intersport)", 1],
+  ["Cœur, sommeil, pas et énergie du jour", 1],
+  ["Défis de la semaine", 1],
+  ["Défis exclusifs : inter-quartiers, parcours thématiques", 0],
+  ["Analyses avancées : tendances sur 30 jours, variabilité cardiaque", 0],
 ];
 const PAS = 5; // % de ville gagné par borne
 const PALIERS = [{ pct: 50, txt: "−5 % chez Intersport" }, { pct: 100, txt: "La Rochelle complète" }];
-const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, pct: 45, km: 5.2, pas: 7500, rewards: 3, done: [], next: "lanterne", last: null };
+const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", pct: 45, km: 5.2, pas: 7500, rewards: 3, done: [], next: "lanterne", last: null };
 
 /* ---------- État (gardé sur le téléphone) ---------- */
 const KEY = "movelocal-v2";
@@ -54,7 +65,8 @@ function show(id) {
   document.body.dataset.scr = id; // couleur de la barre d'état du faux iPhone
   fermerIos();
   if (id === "position") chargerLeaflet().catch(() => {}); // précharge la vraie carte
-  $('meta[name="theme-color"]').content = id === "lancement" || id === "onboarding" ? "#0b1220" : "#ffffff";
+  $('meta[name="theme-color"]').content = ["lancement", "onboarding", "premium"].includes(id) ? "#0b1220" : "#ffffff";
+  document.body.classList.toggle("is-pro", !!st.premium); // affiche les blocs data-pro="on" ou "off"
   if (id === "onboarding") photos(); else clearInterval(photoTimer);
   if (RENDER[id]) RENDER[id](scr);
   const h = $("h1", scr);
@@ -80,10 +92,15 @@ const RENDER = {
     bind("initiale", (st.prenom || "M")[0].toUpperCase());
     const d = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
     bind("date", d[0].toUpperCase() + d.slice(1));
+    $("[data-rings]").innerHTML = rings();
     $("[data-gauge-live]").innerHTML = gauge(st.pct);
-    bind("km", fr(st.km) + " km"); bind("pas", fr(st.pas)); bind("rewards", fr(st.rewards));
+    const p = palier(st.pct), reste = Math.max(1, Math.ceil((p.pct - st.pct) / PAS));
+    bind("h-palier", `Palier ${p.pct} % : ${p.txt}`);
+    bind("h-reste", reste === 1 ? "Plus qu'une borne" : `Encore ${reste} bornes`);
+    width("h-palier", st.pct / p.pct * 100);
+    bind("km", fr(st.km) + " km"); bind("pas-txt", fr(st.pas) + " pas aujourd'hui");
     $("[data-map=mini]").innerHTML = map({ pins: BORNES, me: true });
-    bind("next-nom", b.nom); bind("next-dist", `${b.dist} · ${b.course} min`);
+    bind("next-nom", b.nom); bind("next-dist", `${b.dist} · ${b.course} min en courant`);
   },
 
   detail() {
@@ -125,9 +142,20 @@ const RENDER = {
   },
 
   defis() {
-    $("[data-list=defis]").innerHTML = DEFIS.map(d => `<li class="item"><span class="grow"><b>${d.nom}</b><small>${d.info}</small>
+    $("[data-list=defis]").innerHTML = DEFIS.map(d => d.premium && !st.premium
+      ? `<li><button data-go="premium"><span class="grow"><b>${d.nom}</b><small>${d.info}</small></span>
+        <span class="lock-pill"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Premium</span></button></li>`
+      : `<li class="item"><span class="grow"><b>${d.nom}</b><small>${d.info}</small>
       <span class="bar" aria-hidden="true"><i style="width:${d.fait / d.total * 100}%"></i></span></span>
       <span class="done" style="color:var(--mute)">${d.fait}/${d.total}</span></li>`).join("");
+  },
+
+  premium() {
+    $("[data-offre]").innerHTML = OFFRE.map(([f, gratuit]) => `<tr><th scope="row">${f}</th>
+      <td>${gratuit ? '<svg class="i y" aria-hidden="true"><use href="#i-check"/></svg><span class="sr">Inclus</span>' : '<span class="n" aria-hidden="true">—</span><span class="sr">Non inclus</span>'}</td>
+      <td><svg class="i y" aria-hidden="true"><use href="#i-check"/></svg><span class="sr">Inclus</span></td></tr>`).join("");
+    ctaPro();
+    bind("pro-plan", st.plan === "mois" ? "Formule mensuelle, 3,99 € par mois." : "Formule annuelle, 29,99 € par an.");
   },
 
   profil() {
@@ -135,6 +163,7 @@ const RENDER = {
     bind("initiale", (st.prenom || "M")[0].toUpperCase());
     bind("niveau-txt", st.niveau === "debut" ? "Je débute" : "Je cours déjà");
     $("#geo-toggle").checked = st.geo;
+    bind("pro-txt", st.premium ? (st.plan === "mois" ? "Premium · mensuel" : "Premium · annuel") : "Gratuit · découvrir Premium");
   },
 };
 
@@ -189,6 +218,18 @@ const ACTIONS = {
     st.notifs = choix === 1; st.ready = true; save(); go("accueil");
   },
   "notif-later"() { st.notifs = false; st.ready = true; save(); go("accueil"); },
+  async "pro-buy"() {
+    const mois = $('input[name="plan"]:checked').value === "mois";
+    const choix = await iosAlert({
+      titre: "Confirmer ton abonnement",
+      msg: `MoveLocal Premium, ${mois ? "3,99 € par mois" : "29,99 € par an"}. Prototype : aucun paiement n'est effectué.`,
+      boutons: ["Annuler", { txt: "S'abonner", gras: true }],
+    });
+    if (choix !== 1) return;
+    st.premium = true; st.plan = mois ? "mois" : "an"; save();
+    document.body.classList.toggle("is-pro", true); RENDER.premium();
+  },
+  "pro-stop"() { st.premium = false; save(); document.body.classList.toggle("is-pro", false); RENDER.premium(); },
   aide() { $("#aide").showModal(); },
   close() { $("#aide").close(); },
   scan(btn) {
@@ -371,6 +412,19 @@ $$("[data-gauge]").forEach(e => { e.innerHTML = gauge(+e.dataset.gauge); });
 
 /* ---------- Écran « Commencer » : photos de fond en fondu enchaîné ---------- */
 let photoTimer = null;
+// Anneaux de forme du jour (valeurs simulées) : [libellé, valeur, unité, % de l'anneau, couleur]
+function rings() {
+  return [
+    ["Énergie", "78", "%", 78, "#30d158"],
+    ["Sommeil", "7 h 32", "", 94, "#5e5ce6"],
+    ["Activité", fr(st.pas), "pas", Math.min(100, st.pas / 100), "#ff9500"],
+  ].map(([l, v, u, p, c]) => `<li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" stroke="${c}" opacity=".18"/>
+    <circle class="arc" cx="40" cy="40" r="33" stroke="${c}" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 40 40)"/></svg>
+    <b>${v}<small>${u}</small></b><span>${l}</span></li>`).join("");
+}
+function ctaPro() { bind("pro-cta", $('input[name="plan"]:checked').value === "mois" ? "S'abonner pour 3,99 €/mois" : "S'abonner pour 29,99 €/an"); }
+$$('input[name="plan"]').forEach(i => i.addEventListener("change", ctaPro));
+
 function photos() {
   const box = $("[data-photos]"), liste = box.dataset.photos.split(" ").filter(Boolean);
   if (!liste.length) return;
