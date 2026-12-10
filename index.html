@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MoveLocal</title>
+<meta name="description" content="Cours, découvre et colore La Rochelle avec ton bracelet MoveLocal.">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MoveLocal">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+<!-- Lancement -->
+<section class="scr on" id="s-splash" aria-labelledby="t-splash">
+  <div class="splash">
+    <img src="icon-512.png" alt="" width="120" height="120" class="logo">
+    <h1 id="t-splash">MoveLocal</h1>
+    <p class="mute">Tu as ton bracelet ? Connecte-le en 2 minutes et commence à colorer La Rochelle.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" data-go="s-onb">Connecter mon bracelet</button>
+  </div>
+</section>
+
+<!-- Onboarding : étape 1 sur 3 -->
+<section class="scr" id="s-onb" aria-labelledby="t-onb">
+  <header class="top">
+    <button class="back" data-go="s-splash" aria-label="Retour">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p class="step">Étape 1 sur 3</p>
+  </header>
+  <div class="bar" aria-hidden="true"><i class="f"></i><i></i><i></i></div>
+
+  <h1 id="t-onb">Bienvenue sur MoveLocal</h1>
+  <p class="mute">Deux infos pour te proposer les bonnes bornes.</p>
+
+  <label class="lbl" for="prenom">Ton prénom</label>
+  <input id="prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" placeholder="Ex. Thomas" maxlength="20">
+
+  <p class="lbl" id="lbl-profil">Ton niveau</p>
+  <div class="choices" role="radiogroup" aria-labelledby="lbl-profil">
+    <button class="choice" role="radio" aria-checked="false" data-p="debut">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 19c3-1 4-4 5-7s3-5 6-5"/><circle cx="17" cy="6" r="2"/></svg></span>
+      <span><b>Je débute</b><span class="mute">Bornes proches, boucles de 2 à 4 km.</span></span>
+    </button>
+    <button class="choice" role="radio" aria-checked="false" data-p="confirme">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17l5-6 4 4 5-7 4 5"/></svg></span>
+      <span><b>Je cours déjà</b><span class="mute">Bornes à glisser dans tes sorties longues.</span></span>
+    </button>
+  </div>
+
+  <div class="note">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <p><b>Pourquoi ta position ?</b> Seulement pour te montrer les bornes autour de toi. On te la demandera à l'étape 3, et tu pourras la couper dans ton profil.</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="onbNext" disabled>Continuer</button>
+  </div>
+</section>
+
+<!-- Appairage : étape 2 sur 3 (prochain écran à construire) -->
+<section class="scr" id="s-pair" aria-labelledby="t-pair">
+  <header class="top">
+    <button class="back" data-go="s-onb" aria-label="Retour">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <p class="step">Étape 2 sur 3</p>
+  </header>
+  <div class="bar" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></div>
+  <h1 id="t-pair">Connecte ton bracelet</h1>
+  <p class="mute">Écran en construction.</p>
+</section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

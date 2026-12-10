@@ -1,0 +1,65 @@
+/* MoveLocal PWA : couleurs de la DA du groupe (slides parcours) */
+:root{
+  color-scheme:dark;
+  --bg:#0b1220; --card:#16213a; --card2:#1b2d57; --acc:#4a86f7;
+  --ink:#dce5f5; --mute:#9fb4da; --line:#2d4e8f; --ok:#3ccf8e; --bad:#ff6b6b;
+  --top:env(safe-area-inset-top,0px); --bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,sans-serif;overflow:hidden;overscroll-behavior:none}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;overflow:hidden}
+
+/* Écrans */
+.scr{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;
+  padding:calc(var(--top) + 12px) 20px calc(var(--bottom) + 20px)}
+.scr.on{display:flex;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.scr.on{animation:none}}
+
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em;color:#fff;margin:4px 0 6px;font-weight:800}
+p{margin:0 0 12px}
+.mute{color:var(--mute);font-size:15px}
+
+/* Lancement */
+.splash{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.splash .logo{border-radius:28px;margin-bottom:12px}
+.splash h1{font-size:40px}
+.splash p{max-width:30ch}
+
+/* En-tête d'étape */
+.top{display:flex;align-items:center;gap:8px;min-height:44px}
+.back{width:44px;height:44px;margin-left:-10px;border:0;background:none;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.back svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.step{margin:0;color:var(--mute);font-size:14px;font-weight:600}
+.bar{display:flex;gap:6px;margin:6px 0 20px}
+.bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.bar i.f{background:var(--acc)}
+
+/* Formulaire */
+.lbl{display:block;color:#fff;font-weight:700;font-size:15px;margin:14px 0 8px}
+input[type=text]{width:100%;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:#fff;
+  font:inherit;font-size:17px;padding:0 16px}
+input::placeholder{color:#6f84ab}
+input:focus{outline:none;border-color:var(--acc)}
+
+.choices{display:grid;gap:10px}
+.choice{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid transparent;
+  border-radius:18px;padding:14px 16px;color:var(--ink);font:inherit;cursor:pointer;min-height:72px}
+.choice b{display:block;color:#fff;font-size:17px}
+.choice[aria-checked=true]{border-color:var(--acc);background:var(--card2)}
+.ico{flex:none;width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center}
+.choice[aria-checked=true] .ico{background:var(--acc)}
+.ico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.note{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin:18px 0 8px;font-size:14px;color:var(--mute)}
+.note svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2}
+.note p{margin:0}.note b{color:#fff}
+
+/* Boutons */
+.actions{margin-top:auto;padding-top:16px;display:grid;gap:8px}
+.btn{height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer;width:100%}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled),.choice:active{transform:scale(.98)}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1:focus{outline:none}
