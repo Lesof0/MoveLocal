@@ -50,7 +50,7 @@ function show(id) {
   const tabs = $(".tabs");
   tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
   $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  $('meta[name="theme-color"]').content = id === "lancement" ? "#4a86f7" : "#ffffff";
+  $('meta[name="theme-color"]').content = id === "lancement" ? "#0b1220" : "#ffffff";
   if (RENDER[id]) RENDER[id](scr);
   const h = $("h1", scr);
   if (h && id !== "lancement") { h.tabIndex = -1; h.focus({ preventScroll: true }); }
@@ -59,7 +59,7 @@ addEventListener("hashchange", () => show(location.hash.slice(1)));
 
 /* ---------- Rendu de chaque écran ---------- */
 const RENDER = {
-  lancement() { later(start, 1800); },
+  lancement() { later(start, 2500); },
 
   bienvenue() {
     $("#prenom").value = st.prenom;
