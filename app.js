@@ -18,7 +18,7 @@ const DEFIS = [
 ];
 const PAS = 5; // % de ville gagné par borne
 const PALIERS = [{ pct: 50, txt: "−5 % chez Intersport" }, { pct: 100, txt: "La Rochelle complète" }];
-const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, geo: false, pct: 45, km: 5.2, pas: 7500, rewards: 3, done: [], next: "lanterne", last: null };
+const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, pct: 45, km: 5.2, pas: 7500, rewards: 3, done: [], next: "lanterne", last: null };
 
 /* ---------- État (gardé sur le téléphone) ---------- */
 const KEY = "movelocal-v2";
@@ -51,6 +51,8 @@ function show(id) {
   tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
   $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $(".restart").hidden = id === "lancement";
+  fermerIos();
+  if (id === "position") chargerLeaflet().catch(() => {}); // précharge la vraie carte
   $('meta[name="theme-color"]').content = id === "lancement" ? "#0b1220" : "#ffffff";
   if (RENDER[id]) RENDER[id](scr);
   const h = $("h1", scr);
@@ -143,7 +145,7 @@ function setPair(state) {
   $$("[data-show]", scr).forEach(e => { e.hidden = !e.dataset.show.split(" ").includes(state); });
   $(".pair-status", scr).textContent = {
     permission: "", recherche: "Recherche du bracelet…", trouve: "Bracelet trouvé.",
-    connecte: "Bracelet connecté !", echec: "Échec de la connexion.",
+    connecte: "Bracelet connecté !", echec: "Échec de la connexion.", refus: "",
   }[state];
   if (state === "recherche") later(() => setPair("trouve"), 2500);
 }
@@ -151,15 +153,40 @@ function setPair(state) {
 const ACTIONS = {
   start,
   demo() { st = { ...DEFAUT, prenom: "Manon", niveau: "confirme", ready: true, paired: true, geo: true }; save(); go("accueil"); },
+  async "bt-ask"() {
+    const ok = await iosAlert({
+      titre: "« MoveLocal » souhaite utiliser le Bluetooth",
+      msg: "Le Bluetooth relie ton bracelet MoveLocal à l'app pour synchroniser tes pas, ton cœur, ton sommeil et tes bornes.",
+      boutons: ["Ne pas autoriser", { txt: "OK", gras: true }],
+    });
+    if ($("#appairage").classList.contains("on")) setPair(ok ? "recherche" : "refus");
+  },
   "bt-search"() { setPair("recherche"); },
   "bt-fail"() { timers.forEach(clearTimeout); setPair("echec"); },
   "bt-connect"() { st.paired = true; save(); setPair("connecte"); },
-  "geo-ok"() {
-    st.geo = true; st.ready = true; save();
-    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 8000 });
-    go("accueil");
+  async "sante-ask"() { const ok = await iosSante(); if (ok === null) return; st.sante = ok; save(); go("position"); },
+  "sante-later"() { st.sante = false; save(); go("position"); },
+  async "geo-ask"() {
+    const choix = await iosAlert({
+      titre: "Autoriser « MoveLocal » à utiliser votre position ?",
+      msg: "Ta position sert à afficher les bornes autour de toi et l'itinéraire jusqu'à la prochaine.",
+      carte: true,
+      boutons: ["Autoriser une fois", "Autoriser lorsque l'app est active", "Ne pas autoriser"],
+    });
+    if (choix === null) return;
+    st.geo = choix < 2; save(); go("notifs");
   },
-  "geo-later"() { st.geo = false; st.ready = true; save(); go("accueil"); },
+  "geo-later"() { st.geo = false; save(); go("notifs"); },
+  async "notif-ask"() {
+    const choix = await iosAlert({
+      titre: "« MoveLocal » souhaite vous envoyer des notifications",
+      msg: "Les notifications peuvent inclure des alertes, des sons et des pastilles d'icônes. Celles-ci peuvent être configurées dans Réglages.",
+      boutons: ["Ne pas autoriser", { txt: "Autoriser", gras: true }],
+    });
+    if (choix === null) return;
+    st.notifs = choix === 1; st.ready = true; save(); go("accueil");
+  },
+  "notif-later"() { st.notifs = false; st.ready = true; save(); go("accueil"); },
   aide() { $("#aide").showModal(); },
   close() { $("#aide").close(); },
   scan(btn) {
@@ -184,7 +211,7 @@ const ACTIONS = {
     a.click(); URL.revokeObjectURL(a.href);
   },
   restart() { // bouton latéral : tout effacer et revoir le parcours complet, sans confirmation
-    timers.forEach(clearTimeout); st = { ...DEFAUT }; save();
+    timers.forEach(clearTimeout); st = { ...DEFAUT }; save(); fermerIos();
     $("#carousel").scrollLeft = 0; if ($("#aide").open) $("#aide").close();
     go("lancement", true);
   },
@@ -212,6 +239,96 @@ $("#carousel").addEventListener("scroll", e => {
   const i = Math.round(e.target.scrollLeft / e.target.clientWidth);
   $$(".pager i").forEach((d, j) => d.classList.toggle("on", i === j));
 }, { passive: true });
+
+/* ---------- Alertes système iOS (simulées : l'app native les déclenchera pour de vrai) ---------- */
+let iosFin = null; // promesse en cours : résolue à null si on quitte l'écran sans répondre
+function fermerIos() {
+  const l = $("#ios"); if (!l || l.hidden) return;
+  l.hidden = true; l.innerHTML = "";
+  if (iosFin) { const f = iosFin; iosFin = null; f(null); }
+}
+function ouvrirIos(html, onClick) {
+  return new Promise(res => {
+    const l = $("#ios");
+    iosFin = res;
+    l.innerHTML = html; l.hidden = false;
+    l.onclick = e => {
+      const r = onClick(e); if (r === undefined) return;
+      iosFin = null; l.hidden = true; l.innerHTML = ""; res(r);
+    };
+    const b = $("button:not([disabled])", l); if (b) b.focus();
+  });
+}
+// boutons : texte ou { txt, gras }. Résout l'index du bouton touché.
+function iosAlert({ titre, msg, carte = false, boutons }) {
+  const btn = boutons.map((b, i) => `<button data-i="${i}"${b.gras ? ' class="b"' : ""}>${b.txt || b}</button>`).join("");
+  const p = ouvrirIos(`<div class="ios-alert" role="alertdialog" aria-modal="true" aria-labelledby="ios-t" aria-describedby="ios-m">
+    <p class="ios-t" id="ios-t">${titre}</p><p class="ios-m" id="ios-m">${msg}</p>
+    ${carte ? '<div class="ios-map"><div class="ios-map-in"></div><span class="ios-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Position exacte : activée</span></div>' : ""}
+    <div class="ios-btns${boutons.length === 2 ? " row" : ""}">${btn}</div></div>`,
+    e => { const b = e.target.closest("[data-i]"); return b ? +b.dataset.i : undefined; });
+  if (carte) vraieCarte($("#ios .ios-map-in"));
+  return p;
+}
+// Feuille « Accès Santé » d'iOS. Résout true si au moins une catégorie est autorisée.
+const SANTE = {
+  ecrire: [["Pas", "steps", "i-run"], ["Distance (marche et course)", "steps", "i-run"], ["Entraînements", "steps", "i-run"]],
+  lire: [["Fréquence cardiaque", "heart", "i-heart"], ["Fréquence cardiaque au repos", "heart", "i-heart"], ["Variabilité de la fréquence cardiaque", "heart", "i-heart"], ["Sommeil", "moon", "i-moon"]],
+};
+function iosSante() {
+  const rows = l => l.map(([t, c, ico]) => `<label class="ios-row"><span class="m-ico m-${c}"><svg class="i"><use href="#${ico}"/></svg></span><span class="grow">${t}</span><input type="checkbox" role="switch"></label>`).join("");
+  return ouvrirIos(`<div class="ios-sheet" role="dialog" aria-modal="true" aria-labelledby="ios-st">
+    <div class="ios-nav"><button data-r="0">Ne pas autoriser</button><button class="b" data-r="1" disabled>Autoriser</button></div>
+    <div class="ios-body">
+      <span class="ios-app" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-heart"/></svg></span>
+      <h2 id="ios-st">Accès Santé</h2>
+      <p class="ios-intro">« MoveLocal » aimerait accéder à vos données Santé et les mettre à jour dans les catégories ci-dessous.</p>
+      <div class="ios-group"><button class="ios-all" data-all>Activer toutes les catégories</button></div>
+      <p class="ios-cap">Autoriser « MoveLocal » à écrire des données :</p><div class="ios-group">${rows(SANTE.ecrire)}</div>
+      <p class="ios-cap">Autoriser « MoveLocal » à lire des données :</p><div class="ios-group">${rows(SANTE.lire)}</div>
+      <p class="ios-cap">Explication de l'app :<br>MoveLocal lit ton cœur et ton sommeil pour calculer ton énergie du jour, et enregistre tes pas et tes sorties dans Santé.</p>
+    </div></div>`,
+    e => {
+      const l = $("#ios"), cases = $$("input", l);
+      if (e.target.closest("[data-all]")) cases.forEach(c => { c.checked = true; });
+      // comme iOS : « Autoriser » reste grisé tant qu'aucune catégorie n'est cochée
+      $("[data-r='1']", l).disabled = !cases.some(c => c.checked);
+      const r = e.target.closest("[data-r]");
+      return r && !r.disabled ? r.dataset.r === "1" : undefined;
+    });
+}
+
+/* ---------- Vraie carte (Leaflet + OpenStreetMap, chargée seulement quand il faut) ---------- */
+const ICI = [46.1586, -1.1523]; // démo : quai Duperré, Vieux-Port de La Rochelle (là où sont les bornes)
+const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
+let leaflet = null;
+function chargerLeaflet() {
+  return leaflet || (leaflet = new Promise((ok, ko) => {
+    document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: LEAFLET + "leaflet.min.css" }));
+    document.head.append(Object.assign(document.createElement("script"), { src: LEAFLET + "leaflet.min.js", onload: ok, onerror: () => { leaflet = null; ko(); } }));
+  }));
+}
+async function vraieCarte(el) {
+  try { await chargerLeaflet(); } catch (e) { el.innerHTML = map({ me: true }); return; } // hors ligne : carte dessinée
+  if (!el.isConnected) return;
+  const m = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false });
+  m.attributionControl.setPrefix(false);
+  // Tuiles OpenStreetMap (gratuites, attribution obligatoire). shortcut: usage léger de démo ; l'app native prendra Apple Plans.
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  }).addTo(m);
+  const halo = L.circleMarker(ICI, { radius: 22, stroke: false, fillColor: "#007aff", fillOpacity: .16 }).addTo(m);
+  const moi = L.circleMarker(ICI, { radius: 7, color: "#fff", weight: 3, fillColor: "#007aff", fillOpacity: 1 }).addTo(m);
+  m.setView(ICI, 16);
+  // Si le navigateur a déjà donné la position, on montre l'endroit exact (sans 2e demande).
+  if (navigator.permissions) navigator.permissions.query({ name: "geolocation" }).then(p => {
+    if (p.state === "granted") navigator.geolocation.getCurrentPosition(pos => {
+      const c = [pos.coords.latitude, pos.coords.longitude];
+      halo.setLatLng(c); moi.setLatLng(c); m.setView(c, 16);
+    });
+  }).catch(() => {});
+}
 
 /* ---------- Illustrations SVG ---------- */
 function pin(x, y, c = "#4a86f7") {

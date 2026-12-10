@@ -33,6 +33,11 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
 <main id="app">
@@ -61,9 +66,9 @@
       <p class="lead">Badge les bornes NFC de La Rochelle et débloque des réductions chez les commerçants.</p>
     </div>
     <div class="slide" role="group" aria-label="2 sur 3">
-      <div class="illu illu-center" aria-hidden="true"><span class="ring"><span>NFC</span></span></div>
+      <div class="illu photo"><img src="bracelet.jpg" alt="Le bracelet MoveLocal, sans écran, en tissu noir avec un liseré bleu" width="720" height="720"></div>
       <h2>Ton bracelet fait le travail</h2>
-      <p class="lead">Approche-le d'une borne : le passage est validé, sans sortir ton téléphone.</p>
+      <p class="lead">Sans écran, il suit ton cœur, ton sommeil et tes pas, et valide les bornes d'un geste.</p>
     </div>
     <div class="slide" role="group" aria-label="3 sur 3">
       <div class="illu illu-center" aria-hidden="true" data-gauge="50"></div>
@@ -78,13 +83,13 @@
   </div>
 </section>
 
-<!-- Onboarding · étape 1 sur 3 : profil -->
+<!-- Onboarding · étape 1 sur 5 : profil. Puis les autorisations (une par écran, chacune expliquée avant la demande iOS). -->
 <section class="scr" id="bienvenue" aria-labelledby="t-bienvenue">
   <header class="top">
     <button class="icon-btn" data-go="onboarding" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 1 sur 3</p><span class="spacer"></span>
+    <p class="step">Étape 1 sur 5</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div>
   <h1 id="t-bienvenue">Bienvenue !</h1>
   <p class="sub">Deux infos pour te proposer les bonnes bornes.</p>
 
@@ -107,29 +112,33 @@
   </div>
 </section>
 
-<!-- ============ 3 · APPAIRAGE (étape 2 sur 3) ============ -->
-<!-- États (data-state) : permission → recherche → trouve → connecte, ou echec -->
+<!-- ============ 3 · APPAIRAGE (étape 2 sur 5) ============ -->
+<!-- États (data-state) : permission → [alerte iOS Bluetooth] → recherche → trouve → connecte ; refus ou echec -->
 <section class="scr" id="appairage" aria-labelledby="t-appairage" data-state="permission">
   <header class="top">
     <button class="icon-btn" data-go="bienvenue" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 2 sur 3</p><span class="spacer"></span>
+    <p class="step">Étape 2 sur 5</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
   <h1 id="t-appairage">Connecte ton bracelet</h1>
-  <p class="sub">Active le Bluetooth et approche le bracelet de ton téléphone.</p>
+  <p class="sub">Garde-le près de ton téléphone pendant quelques secondes.</p>
 
-  <div class="pair-visual" aria-hidden="true"><span class="halo"></span><span class="band"><span>M</span></span></div>
+  <div class="pair-photo"><img src="bracelet.jpg" alt="" width="720" height="720"></div>
   <p class="pair-status" role="status" aria-live="polite"></p>
 
   <div class="note" data-show="permission">
     <svg class="i"><use href="#i-bt"/></svg>
-    <p><b>Pourquoi le Bluetooth ?</b> Pour relier ton bracelet à l'app, rien d'autre.</p>
+    <p><b>Pourquoi le Bluetooth ?</b> Ton bracelet envoie tes pas, ton cœur et ton sommeil à l'app. Rien d'autre.</p>
   </div>
   <div class="device" data-show="trouve connecte">
-    <span class="device-ico" aria-hidden="true"></span>
+    <img class="device-img" src="bracelet.jpg" alt="" width="44" height="44">
     <span class="device-txt"><b>MoveLocal Band</b><small>ML-2047 · signal fort</small></span>
     <span class="badge-ok" data-show="trouve"><i class="dot-ok"></i>Trouvé</span>
     <span class="badge-ok" data-show="connecte"><svg class="i"><use href="#i-check"/></svg>Connecté</span>
+  </div>
+  <div class="note note-bad" data-show="refus">
+    <svg class="i"><use href="#i-info"/></svg>
+    <p><b>Bluetooth refusé.</b> Sans lui, le bracelet ne peut pas envoyer tes données à l'app. Tu peux le réactiver à tout moment.</p>
   </div>
   <div class="note note-bad" data-show="echec">
     <svg class="i"><use href="#i-info"/></svg>
@@ -137,23 +146,49 @@
   </div>
 
   <div class="actions">
-    <button class="btn" data-show="permission" data-action="bt-search">Autoriser le Bluetooth</button>
+    <button class="btn" data-show="permission" data-action="bt-ask">Connecter mon bracelet</button>
     <button class="btn" data-show="recherche" disabled>Recherche…</button>
     <button class="link" data-show="recherche" data-action="bt-fail">Mon bracelet n'apparaît pas</button>
     <button class="btn" data-show="trouve" data-action="bt-connect">Connecter</button>
-    <button class="btn" data-show="connecte" data-go="position">Continuer</button>
+    <button class="btn" data-show="connecte" data-go="sante">Continuer</button>
+    <button class="btn" data-show="refus" data-action="bt-ask">Autoriser le Bluetooth</button>
     <button class="btn" data-show="echec" data-action="bt-search">Réessayer</button>
-    <button class="link" data-show="permission trouve echec" data-action="aide">Besoin d'aide ?</button>
+    <button class="link" data-show="permission trouve echec refus" data-action="aide">Besoin d'aide ?</button>
   </div>
 </section>
 
-<!-- Appairage · étape 3 sur 3 : position -->
-<section class="scr" id="position" aria-labelledby="t-position">
+<!-- Autorisations · étape 3 sur 5 : santé (données sensibles, RGPD art. 9 : consentement explicite) -->
+<section class="scr" id="sante" aria-labelledby="t-sante">
   <header class="top">
     <button class="icon-btn" data-go="appairage" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 3 sur 3</p><span class="spacer"></span>
+    <p class="step">Étape 3 sur 5</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+  <h1 id="t-sante">Ton bracelet veille aussi sur ta santé</h1>
+  <p class="sub">Relie-le à l'app Santé pour suivre ta forme au quotidien, pas seulement en courant.</p>
+  <ul class="metrics">
+    <li><span class="m-ico m-heart"><svg class="i"><use href="#i-heart"/></svg></span><span><b>Fréquence cardiaque</b><small>Au repos et pendant tes sorties</small></span></li>
+    <li><span class="m-ico m-moon"><svg class="i"><use href="#i-moon"/></svg></span><span><b>Sommeil</b><small>Durée et régularité de tes nuits</small></span></li>
+    <li><span class="m-ico m-steps"><svg class="i"><use href="#i-run"/></svg></span><span><b>Pas et distance</b><small>Chaque jour, même sans sortie</small></span></li>
+    <li><span class="m-ico m-bolt"><svg class="i"><use href="#i-bolt"/></svg></span><span><b>Énergie</b><small>Ta forme du jour, selon ton cœur et ta nuit</small></span></li>
+  </ul>
+  <div class="note">
+    <svg class="i"><use href="#i-lock"/></svg>
+    <p><b>Tes données santé restent privées.</b> Chiffrées, jamais vendues ni montrées aux commerçants partenaires.</p>
+  </div>
+  <div class="actions">
+    <button class="btn" data-action="sante-ask">Connecter à Santé</button>
+    <button class="link" data-action="sante-later">Plus tard</button>
+  </div>
+</section>
+
+<!-- Autorisations · étape 4 sur 5 : position (alerte iOS avec la vraie carte) -->
+<section class="scr" id="position" aria-labelledby="t-position">
+  <header class="top">
+    <button class="icon-btn" data-go="sante" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step">Étape 4 sur 5</p><span class="spacer"></span>
+  </header>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
   <h1 id="t-position">Trouve les bornes autour de toi</h1>
   <p class="sub">Ta position sert seulement à afficher les bornes proches et l'itinéraire.</p>
   <div class="illu small" data-map="position"></div>
@@ -163,8 +198,27 @@
     <li><svg class="i"><use href="#i-check"/></svg>Tu peux la couper dans ton profil</li>
   </ul>
   <div class="actions">
-    <button class="btn" data-action="geo-ok">Autoriser la position</button>
+    <button class="btn" data-action="geo-ask">Activer la position</button>
     <button class="link" data-action="geo-later">Plus tard</button>
+  </div>
+</section>
+
+<!-- Autorisations · étape 5 sur 5 : notifications -->
+<section class="scr" id="notifs" aria-labelledby="t-notifs">
+  <header class="top">
+    <button class="icon-btn" data-go="position" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step">Étape 5 sur 5</p><span class="spacer"></span>
+  </header>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+  <h1 id="t-notifs">Ne rate aucune borne</h1>
+  <p class="sub">On te prévient seulement quand ça vaut le coup. Deux ou trois fois par semaine, pas plus.</p>
+  <div class="notif-demo" aria-label="Exemples de notifications">
+    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>maintenant</small><em>Nouvelle borne à 400 m : la Tour de la Chaîne t'attend (+5 % de ville).</em></span></div>
+    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>hier</small><em>Plus qu'une borne avant ton −5 % chez Intersport.</em></span></div>
+  </div>
+  <div class="actions">
+    <button class="btn" data-action="notif-ask">Activer les notifications</button>
+    <button class="link" data-action="notif-later">Plus tard</button>
   </div>
 </section>
 
@@ -263,7 +317,7 @@
   <h1 id="t-profil">Profil</h1>
   <div class="card row-card"><span class="avatar" aria-hidden="true"><span data-bind="initiale"></span></span><span><b data-bind="prenom"></b><small data-bind="niveau-txt"></small></span></div>
   <h2 class="h2">Mon bracelet</h2>
-  <div class="device"><span class="device-ico" aria-hidden="true"></span><span class="device-txt"><b>MoveLocal Band</b><small>ML-2047</small></span><span class="badge-ok"><svg class="i"><use href="#i-check"/></svg>Connecté</span></div>
+  <div class="device"><img class="device-img" src="bracelet.jpg" alt="" width="44" height="44"><span class="device-txt"><b>MoveLocal Band</b><small>ML-2047</small></span><span class="badge-ok"><svg class="i"><use href="#i-check"/></svg>Connecté</span></div>
   <h2 class="h2">Mes données</h2>
   <label class="toggle"><span>Position pendant l'utilisation</span><input type="checkbox" role="switch" id="geo-toggle"></label>
   <button class="btn ghost" data-action="export">Télécharger mes données</button>
@@ -277,6 +331,9 @@
   <button data-go="defis"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg>Défis</button>
   <button data-go="profil"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</button>
 </nav>
+
+<!-- Alertes système iOS simulées (Bluetooth, Santé, position avec la vraie carte, notifications) -->
+<div class="ios-layer" id="ios" hidden></div>
 
 </main>
 

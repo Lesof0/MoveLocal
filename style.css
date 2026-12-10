@@ -130,18 +130,39 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
 .checks li{display:flex;gap:10px;align-items:center}
 .checks .i{color:var(--ok)}
 
+/* Photos produit du bracelet : fond studio de la photo (#d3c4c3) prolongé autour */
+.illu.photo{background:#d3c4c3}
+.illu.photo img{display:block;width:100%;height:100%;object-fit:cover}
+
 /* ---------- 3 · Appairage ---------- */
-.pair-visual{position:relative;width:200px;height:200px;margin:20px auto 8px;display:grid;place-items:center}
-.halo{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,var(--blue-100) 0 52%,var(--blue-50) 53% 100%)}
-[data-state=recherche] .halo{animation:pulse 1.4s ease-in-out infinite}
+.pair-photo{width:min(230px,62%);aspect-ratio:1;margin:16px auto 10px;border-radius:32px;overflow:hidden;background:#d3c4c3;
+  box-shadow:0 0 0 8px var(--blue-50)}
+.pair-photo img{display:block;width:100%;height:100%;object-fit:cover}
+[data-state=recherche] .pair-photo{animation:ping 1.4s ease-out infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(74,134,247,.45)}100%{box-shadow:0 0 0 22px rgba(74,134,247,0)}}
+[data-state=connecte] .pair-photo{box-shadow:0 0 0 8px #dcf3e3}
+[data-state=echec] .pair-photo,[data-state=refus] .pair-photo{box-shadow:0 0 0 8px var(--bad-50)}
 @keyframes pulse{50%{transform:scale(1.06);opacity:.75}}
-.band{position:relative;width:64px;height:150px;border-radius:22px;background:#2b3550;display:grid;place-items:center}
-.band span{width:80px;height:64px;border-radius:16px;background:#0f1a33;color:var(--blue);font-weight:800;font-size:26px;display:grid;place-items:center}
-[data-state=echec] .halo{background:radial-gradient(circle,#fbd9d5 0 52%,var(--bad-50) 53% 100%)}
 .pair-status{text-align:center;font-weight:600;color:var(--mute);min-height:22px;margin-bottom:4px}
 .device{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-top:12px;background:#fff}
-.device-ico{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue-50);position:relative}
-.device-ico::after{content:"";position:absolute;left:16px;top:9px;width:8px;height:22px;border-radius:4px;background:var(--blue)}
+.device-img{flex:none;width:44px;height:44px;border-radius:12px;object-fit:cover;background:#d3c4c3}
+
+/* ---------- Autorisations : santé, notifications ---------- */
+.metrics{list-style:none;display:grid;gap:4px;margin:18px 0 4px}
+.metrics li{display:flex;align-items:center;gap:14px;padding:8px 0}
+.metrics b{display:block;font-size:16px}
+.metrics small{color:var(--mute);font-size:14px}
+.m-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.m-ico .i{width:22px;height:22px}
+.m-heart{background:#ff375f}.m-moon{background:#5e5ce6}.m-steps{background:#ff9500}.m-bolt{background:var(--ok)}
+.notif-demo{display:grid;gap:10px;margin:22px 0 8px;padding:18px 14px;border-radius:var(--r-lg);
+  background:linear-gradient(160deg,#c9d9f7,#e8d9ef)}
+.notif{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:18px;background:rgba(255,255,255,.82);box-shadow:0 2px 10px rgba(15,26,51,.08)}
+.notif img{flex:none;width:38px;height:38px;border-radius:9px}
+.notif span{flex:1;display:grid;grid-template-columns:1fr auto;column-gap:8px;font-size:14px;line-height:1.3}
+.notif b{font-size:14px}
+.notif small{color:var(--mute);font-size:12px}
+.notif em{grid-column:1/-1;font-style:normal}
 .device-txt{flex:1}
 .device-txt b{display:block;font-size:16px}
 .device-txt small{color:var(--mute);font-size:13px}
@@ -254,6 +275,54 @@ input[type=text]:focus{outline:none;border-color:var(--btn);background:#fff}
   .restart:hover{background:var(--btn)}
   .restart-txt{display:inline}
 }
+
+/* ---------- Alertes système iOS (simulées, aux mesures d'iOS 17 : alerte 270 pt, coins 14 pt) ---------- */
+.ios-layer{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.28);animation:fade .2s}
+.ios-alert{width:270px;max-width:calc(100% - 40px);border-radius:14px;overflow:hidden;text-align:center;color:#000;
+  background:rgba(242,242,247,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:pop .22s cubic-bezier(.3,1.3,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(1.15)}}
+.ios-t{font-size:17px;font-weight:600;line-height:1.3;padding:19px 16px 2px}
+.ios-m{font-size:13px;line-height:1.35;padding:2px 16px 16px}
+.ios-map{position:relative;height:200px;background:#e9e5dc}
+.ios-map-in,.ios-map-in > svg{width:100%;height:100%;display:block}
+.ios-pill{position:absolute;top:8px;left:8px;z-index:500;display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;
+  background:rgba(255,255,255,.9);color:#007aff;font-size:11px;font-weight:600}
+.ios-pill svg{width:11px;height:11px;fill:#007aff}
+.ios-map .leaflet-control-attribution{font-size:8px;background:rgba(255,255,255,.7)}
+.ios-map .leaflet-tile-pane{filter:saturate(.75) brightness(1.04)} /* plus proche du rendu doux d'Apple Plans */
+.ios-btns{display:grid}
+.ios-btns.row{grid-template-columns:1fr 1fr}
+.ios-btns.row button{white-space:nowrap;padding:0 4px;letter-spacing:-.01em}
+.ios-btns button{min-height:44px;border:0;border-top:.5px solid rgba(60,60,67,.29);background:none;color:#007aff;font-size:17px;padding:0 8px}
+.ios-btns.row button+button{border-left:.5px solid rgba(60,60,67,.29)}
+.ios-btns button.b{font-weight:600}
+.ios-btns button:active{background:rgba(0,0,0,.06)}
+/* Feuille « Accès Santé » */
+.ios-layer:has(.ios-sheet){place-items:end stretch}
+.ios-sheet{height:calc(100% - var(--top) - 12px);display:flex;flex-direction:column;background:#f2f2f7;color:#000;border-radius:12px 12px 0 0;
+  animation:up .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.ios-nav{display:flex;justify-content:space-between;padding:6px 8px 0}
+.ios-nav button{min-height:44px;border:0;background:none;color:#007aff;font-size:17px;padding:0 8px}
+.ios-nav button.b{font-weight:600}
+.ios-nav button:disabled{color:rgba(60,60,67,.3);cursor:default}
+.ios-body{flex:1;overflow-y:auto;padding:4px 16px calc(var(--bottom) + 24px);text-align:center}
+.ios-app{display:grid;place-items:center;width:64px;height:64px;margin:6px auto 10px;border-radius:15px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ios-app svg{width:36px;height:36px;fill:#ff375f;stroke:none}
+.ios-body h2{font-size:28px;font-weight:700;margin-bottom:8px}
+.ios-intro{font-size:15px;line-height:1.35;margin-bottom:20px}
+.ios-group{background:#fff;border-radius:10px;overflow:hidden;text-align:left}
+.ios-all{width:100%;min-height:44px;border:0;background:none;color:#007aff;font-size:17px;text-align:left;padding:0 16px}
+.ios-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px;font-size:16px}
+.ios-row+.ios-row{border-top:.5px solid rgba(60,60,67,.2)}
+.ios-row .m-ico{width:30px;height:30px;border-radius:7px}
+.ios-row .m-ico .i{width:18px;height:18px}
+.ios-row .grow{flex:1}
+.ios-row input{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;margin:0;border-radius:999px;background:#e9e9ea;position:relative;cursor:pointer;transition:background .2s}
+.ios-row input::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.ios-row input:checked{background:#34c759}
+.ios-row input:checked::after{transform:translateX(20px)}
+.ios-cap{font-size:13px;color:rgba(60,60,67,.6);text-transform:none;text-align:left;margin:22px 16px 6px;line-height:1.35}
 
 /* ---------- Aide ---------- */
 dialog{width:min(440px,calc(100% - 32px));border:0;border-radius:var(--r-lg);padding:20px;color:var(--ink)}
