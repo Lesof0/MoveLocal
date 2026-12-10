@@ -50,6 +50,7 @@ function show(id) {
   const tabs = $(".tabs");
   tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
   $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $(".restart").hidden = id === "lancement";
   $('meta[name="theme-color"]').content = id === "lancement" ? "#0b1220" : "#ffffff";
   if (RENDER[id]) RENDER[id](scr);
   const h = $("h1", scr);
@@ -181,6 +182,11 @@ const ACTIONS = {
     const blob = new Blob([JSON.stringify({ app: "MoveLocal (prototype)", exporte_le: new Date().toISOString(), donnees: st }, null, 2)], { type: "application/json" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "movelocal-mes-donnees.json" });
     a.click(); URL.revokeObjectURL(a.href);
+  },
+  restart() { // bouton latéral : tout effacer et revoir le parcours complet, sans confirmation
+    timers.forEach(clearTimeout); st = { ...DEFAUT }; save();
+    $("#carousel").scrollLeft = 0; if ($("#aide").open) $("#aide").close();
+    go("lancement", true);
   },
   reset() {
     if (!confirm("Effacer tes données et recommencer la démo ?")) return;
