@@ -1,6 +1,6 @@
 // Cache les fichiers de l'app pour qu'elle s'ouvre même hors connexion.
 // Changer VERSION à chaque mise en ligne pour forcer la mise à jour sur les téléphones.
-const VERSION = "ml-v11";
+const VERSION = "ml-v12";
 const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo-mark.png", "logo-word.png", "bracelet.png", "ob-1.jpg", "ob-2.jpg", "ob-3.jpg", "ob-4.jpg"];
 // cache:"reload" / "no-cache" : GitHub Pages garde les fichiers 10 min dans le cache du navigateur,
 // ce qui mélangeait l'ancien app.js et le nouveau index.html. On revérifie toujours auprès du serveur.
