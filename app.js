@@ -29,30 +29,41 @@ const BORNES = [
   { id: "port",        nom: "Port des Minimes",           tags: ["Port de plaisance", "Les Minimes"], quartier: "Les Minimes", n: 19, ll: [46.14681, -1.16684] },
   { id: "plage",       nom: "Plage des Minimes",          tags: ["Plage", "Les Minimes"],            quartier: "Les Minimes",  n: 20, ll: [46.14074, -1.17100] },
 ];
-const PARTENAIRES = [
-  { nom: "Intersport Beaulieu", offre: "−5\u00a0% dès 50\u00a0% de ville", lieu: "Zone commerciale de Beaulieu", ll: [46.17750, -1.11504] },
+const PARTENAIRES = [ // commerces réels de La Rochelle (lieux OpenStreetMap) ; offres = hypothèses à négocier
+  { id: "ernest", nom: "Ernest le Glacier", lieu: "Cours des Dames, Vieux-Port", ll: [46.15657, -1.15453] },
+  { id: "yelo", nom: "Yélo", lieu: "Vélos en libre-service, quai Valin", ll: [46.15777, -1.15061] },
+  { id: "intersport", nom: "Intersport Beaulieu", lieu: "Zone commerciale de Beaulieu", ll: [46.17750, -1.11504] },
+  { id: "paix", nom: "Café de la Paix", lieu: "Rue Chaudrier, centre-ville", ll: [46.16261, -1.15199] },
 ];
+const partenaire_ = id => PARTENAIRES.find(p => p.id === id);
 // Compte de démonstration (« J'ai déjà un compte ») : Manon, 9 bornes validées = 45 %
 const MANON = ["horloge", "hotel", "sauveur", "cathedrale", "marche", "charruyer", "chaine", "nicolas", "aquarium"];
 const nb = ids => ids.filter(id => st.done.includes(id)).length;
-const DEFIS = [
-  { nom: "3 bornes cette semaine", info: "Débloque le badge Explorateur", fin: "Se termine dimanche", total: 3, fait: () => st.semaine },
-  { nom: "La boucle des tours", info: "Lanterne, Chaîne et Saint-Nicolas", fin: "Sans limite de temps", total: 3, fait: () => nb(["lanterne", "chaine", "nicolas"]) },
-  { nom: "Défie un ami", info: "Parrainage : 1 mois Premium offert à vous deux", fin: "Touche pour partager ton code", total: 1, fait: () => 0, action: "parrain" },
-  { nom: "Inter-quartiers : Vieux-Port contre Minimes", info: "Fais gagner ton quartier ce week-end", fin: "Se termine dimanche", total: 5, fait: () => 0, premium: true },
-  { nom: "La Rochelle médiévale", info: "Parcours thématique : tours et portes de la vieille ville", fin: "Sans limite de temps", total: 5, fait: () => nb(["lanterne", "chaine", "nicolas", "horloge", "royale"]), premium: true },
+const DEFIS = [ // chaque défi réussi donne un badge (visible dans Profil)
+  { nom: "3 bornes cette semaine", info: "Badge Explorateur", fin: "Se termine dimanche", total: 3, fait: () => st.semaine, badge: "Explorateur" },
+  { nom: "La boucle des tours", info: "Lanterne, Chaîne et Saint-Nicolas · badge Gardien des tours", fin: "Sans limite de temps", total: 3, fait: () => nb(["lanterne", "chaine", "nicolas"]), badge: "Gardien des tours" },
+  { nom: "Parraine un ami", info: "−10 € par ami qui rejoint MoveLocal · badge Ambassadeur", fin: "Touche pour partager ton code", total: 1, fait: () => 0, action: "parrain", badge: "Ambassadeur" },
+  { nom: "Inter-quartiers : Vieux-Port contre Minimes", info: "Chaque borne validée cette semaine compte pour ton quartier", fin: "Se termine dimanche", total: 5, fait: () => st.semaine, premium: true, badge: "Champion de quartier" },
+  { nom: "La Rochelle médiévale", info: "Les 3 tours, la Grosse Horloge et la Porte Royale", fin: "Sans limite de temps", total: 5, fait: () => nb(["lanterne", "chaine", "nicolas", "horloge", "royale"]), premium: true, badge: "Rochelais médiéval" },
 ];
 // Comparatif de l'écran Premium : [fonction, incluse dans le gratuit ?]. Gratuit = carte, bornes, récompenses de base (Doc du groupe).
 const OFFRE = [
   ["Carte, bornes NFC et % de ville", 1],
-  ["Récompenses des paliers (−5 % chez Intersport)", 1],
+  ["Récompenses des paliers chez les commerçants partenaires", 1],
   ["Cœur, sommeil, pas et énergie du jour", 1],
   ["Défis de la semaine", 1],
   ["Défis exclusifs : inter-quartiers, parcours thématiques", 0],
   ["Analyses avancées : tendances sur 30 jours, variabilité cardiaque", 0],
 ];
 const PAS = 5; // % de ville gagné par borne
-const PALIERS = [{ pct: 50, txt: "−5\u00a0% chez Intersport", court: "−5\u00a0% Intersport" }, { pct: 100, txt: "Badge La Rochelle complète", court: "Ville complète" }];
+// Paliers de récompense (offres = hypothèses à négocier avec chaque partenaire ; −5 % Intersport à 50 % = décision du groupe)
+const PALIERS = [
+  { pct: 15, p: "ernest", txt: "Une boule de glace offerte", court: "Glace offerte" },
+  { pct: 25, p: "yelo", txt: "Une journée de vélo Yélo offerte", court: "Vélo offert" },
+  { pct: 50, p: "intersport", txt: "−5\u00a0% chez Intersport", court: "−5\u00a0% Intersport" },
+  { pct: 75, p: "paix", txt: "Un petit-déjeuner offert au Café de la Paix", court: "Petit-déj offert" },
+  { pct: 100, p: "intersport", txt: "−15\u00a0% chez Intersport et badge La Rochelle complète", court: "−15\u00a0% Intersport" },
+];
 const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", off: false,
   pct: 0, km: 5.2, pas: 7500, semaine: 0, done: [], next: "lanterne", last: null, coupons: [] };
 
@@ -175,28 +186,49 @@ const RENDER = {
     $("[data-show-if=reward]").hidden = !rec;
     $("[data-show-if=noreward]").hidden = rec;
     bind("c-next", st.pct >= 100 ? "Tu as exploré toute la ville !" : `Prochain palier : ${palier(st.pct).pct} % · ${palier(st.pct).txt}`);
-    if (rec) { bind("c-code", c.code); qrDans($("[data-qr=conf]"), c.code); }
+    if (rec) { bind("c-rew", c.txt); bind("c-part", c.nom); bind("c-code", c.code); qrDans($("[data-qr=conf]"), c.code); }
   },
 
   recompenses() {
-    const reste = Math.max(1, Math.ceil((50 - st.pct) / PAS));
-    $("[data-coupons]").innerHTML = st.coupons.length ? st.coupons.map(c => `<article class="coupon" aria-label="Coupon ${c.nom}">
+    const p = palier(st.pct), reste = Math.max(1, Math.ceil((p.pct - st.pct) / PAS));
+    const actifs = st.coupons.filter(c => !c.used), passes = st.coupons.filter(c => c.used);
+    $("[data-coupons]").innerHTML = (actifs.length ? actifs.map(c => `<article class="coupon" aria-label="Coupon ${c.nom}">
       <div class="c-top"><span class="p-ico" aria-hidden="true">%</span><span><small>${c.nom}</small><b>${c.txt}</b></span></div>
       <div class="c-qr" data-qr-code="${c.code}" role="img" aria-label="QR code du coupon ${c.code}"></div>
       <p class="c-code">${c.code}</p>
       <p class="fine center">Valable jusqu'au ${c.fin}. Présente le QR code en caisse.</p>
-      <button class="btn wallet" data-action="wallet"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg>Ajouter à Apple Wallet</button>
+      <button class="btn wallet" data-action="wallet" data-nom="${c.nom}"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg>Ajouter à Apple Wallet</button>
     </article>`).join("") : `<div class="empty"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg>
-      <p><b>Ton premier coupon t'attend à 50 %</b><br>Tu en es à ${st.pct} % : encore ${reste} borne${reste > 1 ? "s" : ""} pour −5 % chez Intersport.</p>
-      <button class="btn ghost" data-go="detail">Voir la borne du jour</button></div>`;
+      <p><b>Prochain cadeau à ${p.pct} %</b><br>Tu en es à ${st.pct} % : encore ${reste} borne${reste > 1 ? "s" : ""} pour : ${p.txt.toLowerCase()}.</p>
+      <button class="btn ghost" data-go="detail">Voir la borne du jour</button></div>`)
+      + (passes.length ? `<ul class="list">` : "") + passes.map(c => `<li class="item used"><span class="p-ico off" aria-hidden="true">%</span><span class="grow"><b>${c.txt}</b><small>${c.nom} · utilisé le ${c.utilise}</small></span><span class="done todo">Utilisé</span></li>`).join("") + (passes.length ? "</ul>" : "");
     $$("[data-qr-code]").forEach(e => qrDans(e, e.dataset.qrCode));
     $("[data-list=paliers]").innerHTML = PALIERS.map(x => { const ok = st.pct >= x.pct; return `<li class="item">
       <span class="m-ico ${ok ? "m-bolt" : "m-off"}"><svg class="i" aria-hidden="true"><use href="#${ok ? "i-check" : "i-lock"}"/></svg></span>
-      <span class="grow"><b>Palier ${x.pct} %</b><small>${x.txt}</small><span class="bar" aria-hidden="true"><i style="width:${Math.min(100, st.pct / x.pct * 100)}%"></i></span></span>
+      <span class="grow"><b>${x.pct} % · ${x.txt}</b><small>${partenaire_(x.p).nom}</small><span class="bar" aria-hidden="true"><i style="width:${Math.min(100, st.pct / x.pct * 100)}%"></i></span></span>
       <span class="done${ok ? "" : " todo"}">${ok ? "Débloqué" : `${st.pct}/${x.pct} %`}</span></li>`; }).join("");
     $("[data-list=partenaires]").innerHTML = PARTENAIRES.map(x => `<li class="item"><span class="p-ico" aria-hidden="true">%</span>
-      <span class="grow"><b>${x.nom}</b><small>${x.offre} · ${x.lieu}</small></span></li>`).join("")
-      + '<li class="item soon"><span class="grow"><b>5 commerces du centre-ville</b><small>Bientôt partenaires : de nouvelles récompenses à débloquer</small></span></li>';
+      <span class="grow"><b>${x.nom}</b><small>${offres(x)} · ${x.lieu}</small></span></li>`).join("");
+  },
+
+  trajet() {
+    const b = borne(st.next), r = ROUTES[b.id], allure = st.mode === "pied" ? 12 : 6;
+    const min = Math.max(1, Math.round(r.m / 1000 * allure));
+    const arrivee = new Date(Date.now() + min * 6e4).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    bind("t-nom", b.nom); bind("t-min", `${min} min`); bind("t-info", `${metres(r.m)} · arrivée ${arrivee}`);
+    $$("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mode === (st.mode || "course"))));
+    const txt = s => s[1].replace("la borne", b.nom);
+    const ico = s => `<svg class="i${s[0] === "l" ? " flip" : ""}" aria-hidden="true"><use href="#i-${ICONE[s[0]]}"/></svg>`;
+    $("[data-nav-ico]").innerHTML = ico(r.steps[0]);
+    bind("n-txt", txt(r.steps[0]));
+    bind("n-puis", r.steps[1] ? `Puis dans ${metres(r.steps[0][2])} : ${txt(r.steps[1]).toLowerCase()}` : "");
+    $("[data-steps]").innerHTML = r.steps.map((s, i) => `<li><span class="st-ico">${ico(s)}</span>
+      <span class="grow"><b>${txt(s)}</b><small>${i ? metres(r.steps[i - 1][2]) : "Départ"}</small></span></li>`).join("");
+    const el = $("[data-lmap=trajet]");
+    carteReelle(el, (g, m) => {
+      zones(g); trace(g, b); moi(g); epingle(g, b, { jour: true });
+      m.fitBounds(L.latLngBounds(r.pts), { paddingTopLeft: [16, 110], paddingBottomRight: [16, Math.round(el.clientHeight * .15)] });
+    });
   },
 
   carte() {
@@ -204,13 +236,13 @@ const RENDER = {
     bind("carte-sum", `${done} bornes validées · ${BORNES.length - done} à découvrir`);
     $$("[data-filtre]").forEach(f => f.setAttribute("aria-pressed", String(f.dataset.filtre === filtre)));
     const bornes = filtre === "partner" ? [] : BORNES.filter(b => filtre === "tout" || (filtre === "done") === st.done.includes(b.id))
-      .sort((a, c) => km(ICI, a.ll) - km(ICI, c.ll));
+      .sort((a, c) => route(a) - route(c));
     const parts = filtre === "tout" || filtre === "partner" ? PARTENAIRES : [];
     $("[data-list=bornes]").innerHTML = bornes.map(b => { const ok = st.done.includes(b.id); return `<li><button data-borne="${b.id}">
       <span class="pin-ico${ok ? " ok" : ""}" aria-hidden="true">${b.n}</span>
       <span class="grow"><b>${b.nom}</b><small>${b.quartier}${st.geo ? " · " + dist(b) : ""}</small></span>
       ${ok ? '<span class="done">Validée</span>' : '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>'}</button></li>`; }).join("")
-      + parts.map(p => `<li class="item"><span class="p-ico" aria-hidden="true">%</span><span class="grow"><b>${p.nom}</b><small>${p.offre}</small></span></li>`).join("");
+      + parts.map(p => `<li class="item"><span class="p-ico" aria-hidden="true">%</span><span class="grow"><b>${p.nom}</b><small>${offres(p)}</small></span></li>`).join("");
     carteReelle($("[data-lmap=carte]"), (g, m) => {
       zones(g);
       bornes.forEach(b => epingle(g, b, { jour: b.id === st.next, clic: true }));
@@ -251,6 +283,9 @@ const RENDER = {
     $$("[data-dev]").forEach(e => { e.hidden = (e.dataset.dev === "off") !== !!st.off; });
     bind("lost-txt", st.off ? "Réactiver mon bracelet" : "Bracelet perdu ou volé ? Le désactiver");
     $$("[data-perm]").forEach(i => { i.checked = !!st[i.dataset.perm]; });
+    const badges = DEFIS.filter(d => d.fait() >= d.total).map(d => d.badge).concat(st.pct >= 100 ? ["La Rochelle complète"] : []);
+    $("[data-badges]").innerHTML = badges.length ? badges.map(n => `<span class="badge"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg>${n}</span>`).join("")
+      : '<p class="fine">Réussis un défi pour gagner ton premier badge.</p>';
   },
 };
 
@@ -278,7 +313,8 @@ const ACTIONS = {
     });
     if (c !== 1) return;
     st = { ...DEFAUT, prenom: "Manon", niveau: "confirme", ready: true, paired: true, sante: true, geo: true, notifs: true,
-      pct: MANON.length * PAS, done: [...MANON], next: "lanterne" };
+      pct: MANON.length * PAS, done: [...MANON], next: "lanterne", semaine: 2,
+      coupons: [coupon(PALIERS[1], 6), { ...coupon(PALIERS[0], 17), used: true, utilise: "24 novembre" }] };
     save(); go("accueil");
   },
   async "bt-ask"() {
@@ -342,12 +378,12 @@ const ACTIONS = {
   },
   async parrain() {
     const code = "MOVE-" + (st.prenom || "AMI").normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, 6);
-    const txt = `Rejoins-moi sur MoveLocal avec mon code ${code} : 1 mois Premium offert à nous deux.`;
+    const txt = `Rejoins-moi sur MoveLocal avec mon code ${code} et viens courir dans La Rochelle.`;
     if (navigator.share && !matchMedia("(min-width:640px)").matches) { try { await navigator.share({ title: "MoveLocal", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; } }
-    iosAlert({ titre: "Ton code de parrainage", msg: `${code} · partage-le : ton ami et toi gagnez 1 mois Premium.`, boutons: [{ txt: "OK", gras: true }] });
+    iosAlert({ titre: "Ton code de parrainage", msg: `${code} · partage-le : −10 € pour chaque ami qui rejoint MoveLocal.`, boutons: [{ txt: "OK", gras: true }] });
   },
-  wallet() {
-    iosAlert({ titre: "Ajouté à Cartes", msg: "Ton coupon Intersport est dans l'app Cartes (Wallet), prêt à être présenté en caisse.", boutons: [{ txt: "OK", gras: true }] });
+  wallet(t) {
+    iosAlert({ titre: "Ajouté à Cartes", msg: `Ton coupon ${t.dataset.nom} est dans l'app Cartes (Wallet), prêt à être présenté en caisse.`, boutons: [{ txt: "OK", gras: true }] });
   },
   async lost() {
     if (st.off) { st.off = false; save(); return RENDER.profil(); }
@@ -359,6 +395,21 @@ const ACTIONS = {
     if (c !== 1) return;
     st.off = true; save(); RENDER.profil();
   },
+  async yaller() {
+    if (!st.geo) {
+      const c = await iosAlert({
+        titre: "Autoriser « MoveLocal » à utiliser votre position ?",
+        msg: "Ta position sert à tracer l'itinéraire jusqu'à la borne.",
+        carte: true,
+        boutons: ["Autoriser une fois", "Autoriser lorsque l'app est active", "Ne pas autoriser"],
+      });
+      if (c === null) return;
+      st.geo = c < 2; save();
+      if (!st.geo) return go("borne"); // sans position : on va directement au scan
+    }
+    go("trajet");
+  },
+  mode(t) { st.mode = t.dataset.mode; save(); RENDER.trajet(); },
   back() { if (prevId) history.back(); else go("accueil"); },
   filtre(t) { filtre = t.dataset.filtre; RENDER.carte(); },
   aide() { $("#aide").showModal(); },
@@ -371,8 +422,9 @@ const ACTIONS = {
     later(() => {
       const b = st.next, neuf = !st.done.includes(b), avant = st.pct;
       if (neuf) { st.done.push(b); st.pct = Math.min(100, st.pct + PAS); st.semaine += 1; }
-      const reward = neuf && avant < 50 && st.pct >= 50;
-      if (reward) st.coupons.unshift(coupon());
+      const gagnes = neuf ? PALIERS.filter(x => avant < x.pct && st.pct >= x.pct) : [];
+      gagnes.forEach(x => st.coupons.unshift(coupon(x)));
+      const reward = gagnes.length > 0;
       st.next = prochaine().id;
       st.last = { id: b, reward, neuf }; save();
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
@@ -402,10 +454,12 @@ const ACTIONS = {
 // Fin de l'onboarding : la borne du jour dépend du profil (débutant : la plus proche ; confirmé : la Lanterne)
 function pret() { st.ready = true; st.next = st.niveau === "debut" ? plusProche().id : "lanterne"; save(); go("accueil"); }
 const prochaine = () => st.niveau === "debut" ? plusProche() : (BORNES.find(x => !st.done.includes(x.id)) || BORNES[0]);
-function coupon() {
-  return { nom: "Intersport Beaulieu", txt: PALIERS[0].txt, code: "ML-INT5-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
-    fin: new Date(Date.now() + 30 * 864e5).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) };
+const CODE = { ernest: "GLACE", yelo: "VELO", intersport: "INTER", paix: "CAFE" };
+function coupon(x, jours = 0) { // jours : coupon obtenu il y a n jours (compte existant)
+  const date = n => new Date(Date.now() + n * 864e5).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  return { p: x.p, nom: partenaire_(x.p).nom, txt: x.txt, code: `ML-${CODE[x.p]}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`, fin: date(30 - jours), used: false };
 }
+const offres = p => PALIERS.filter(x => x.p === p.id).map(x => `${x.court} à ${x.pct} %`).join(", ");
 
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-go],[data-action],[data-borne]");
@@ -516,11 +570,13 @@ function km(a, b) { // distance à vol d'oiseau × 1,25 pour les détours des ru
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
   return 2 * 6371 * Math.asin(Math.sqrt(h)) * 1.25;
 }
-const dist = b => { const d = km(ICI, b.ll); return d < 1 ? Math.round(d * 10) * 100 + " m" : fr(Math.round(d * 10) / 10) + " km"; };
-const minutes = (b, allure) => Math.max(1, Math.round(km(ICI, b.ll) * allure)); // allure en min/km : 6 en courant, 12 à pied
-const plusProche = () => BORNES.filter(b => !st.done.includes(b.id)).sort((a, c) => km(ICI, a.ll) - km(ICI, c.ll))[0] || BORNES[0];
+const route = b => ROUTES[b.id] ? ROUTES[b.id].m / 1000 : km(ICI, b.ll); // km par les rues (itinéraire réel)
+const metres = m => m < 1000 ? Math.round(m / 10) * 10 + " m" : fr(Math.round(m / 100) / 10) + " km";
+const dist = b => metres(route(b) * 1000);
+const minutes = (b, allure) => Math.max(1, Math.round(route(b) * allure)); // allure en min/km : 6 en courant, 12 à pied
+const plusProche = () => BORNES.filter(b => !st.done.includes(b.id)).sort((a, c) => route(a) - route(c))[0] || BORNES[0];
 const trajet = b => st.geo ? `${dist(b)} · ${minutes(b, 6)} min en courant` : `${b.quartier} · position désactivée`;
-const plan = b => st.niveau === "debut" ? `Boucle découverte de ${fr(Math.round(km(ICI, b.ll) * 20) / 10)} km aller-retour` : "À glisser dans ta sortie longue";
+const plan = b => st.niveau === "debut" ? `Boucle découverte de ${fr(Math.round(route(b) * 20) / 10)} km aller-retour` : "À glisser dans ta sortie longue";
 
 /* ---------- Cartes de l'app (Leaflet + OpenStreetMap, thème sombre) ---------- */
 let filtre = "tout";
@@ -546,7 +602,12 @@ const moi = g => {
 // « La carte qui se colore » : chaque borne validée colorie son quartier
 const zones = g => BORNES.filter(b => st.done.includes(b.id)).forEach(b =>
   L.circle(b.ll, { radius: 230, stroke: false, fillColor: "#4a86f7", fillOpacity: .24, interactive: false }).addTo(g));
-const trace = (g, b) => L.polyline([ICI, b.ll], { color: "#8cb0ff", weight: 3, dashArray: "1 8", lineCap: "round", interactive: false }).addTo(g);
+const ICONE = { up: "up", l: "turn", r: "turn", flag: "flag", round: "round", uturn: "uturn" };
+const trace = (g, b) => { // itinéraire réel par les rues (routes.js), trait droit en secours
+  const pts = ROUTES[b.id] ? ROUTES[b.id].pts : [ICI, b.ll];
+  L.polyline(pts, { color: "#0e1626", weight: 9, opacity: .7, lineJoin: "round", interactive: false }).addTo(g);
+  L.polyline(pts, { color: "#4a86f7", weight: 5, lineJoin: "round", lineCap: "round", interactive: false }).addTo(g);
+};
 function epingle(g, b, { jour = false, clic = false } = {}) {
   const ok = st.done.includes(b.id);
   const mk = L.marker(b.ll, { interactive: clic, keyboard: clic, title: b.nom, alt: b.nom, zIndexOffset: jour ? 1000 : 0,
@@ -554,7 +615,7 @@ function epingle(g, b, { jour = false, clic = false } = {}) {
       html: `<span class="pin${ok ? " ok" : ""}${jour ? " jour" : ""}">${ok ? '<svg class="i"><use href="#i-check"/></svg>' : ""}</span>` }) }).addTo(g);
   if (clic) mk.on("click", () => { st.next = b.id; save(); go("detail"); });
 }
-const partenaire = (g, p) => L.marker(p.ll, { interactive: false, title: p.nom,
+const partenaire = (g, p) => L.marker(p.ll, { zIndexOffset: 500, interactive: false, title: p.nom,
   icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: '<span class="pin part">%</span>' }) }).addTo(g);
 
 /* ---------- QR code réel du coupon (bibliothèque qrcode-generator, chargée à la demande) ---------- */
