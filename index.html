@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MoveLocal</title>
 <meta name="description" content="Cours, badge les bornes NFC et découvre La Rochelle avec ton bracelet MoveLocal.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0e1626">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoveLocal">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -37,6 +37,8 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 5 6 4 6 6.5S10 8 12 8zm0 0c1.5-3 6-4 6-1.5S14 8 12 8z"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
@@ -81,7 +83,7 @@
   <div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
   <div class="actions">
     <button class="btn" data-go="bienvenue">Commencer</button>
-    <button class="link" data-action="demo">J'ai déjà un compte</button>
+    <button class="link" data-action="login">J'ai déjà un compte</button>
   </div>
 </section>
 
@@ -147,7 +149,7 @@
   </div>
   <div class="note note-bad" data-show="refus">
     <svg class="i"><use href="#i-info"/></svg>
-    <p><b>Bluetooth refusé.</b> Sans lui, le bracelet ne peut pas envoyer tes données à l'app. Tu peux le réactiver à tout moment.</p>
+    <p><b>Bluetooth refusé.</b> Sans lui, le bracelet ne peut pas envoyer tes données à l'app. Active-le dans Réglages &gt; MoveLocal.</p>
   </div>
   <div class="note note-bad" data-show="echec">
     <svg class="i"><use href="#i-info"/></svg>
@@ -160,7 +162,7 @@
     <button class="link" data-show="recherche" data-action="bt-fail">Mon bracelet n'apparaît pas</button>
     <button class="btn" data-show="trouve" data-action="bt-connect">Connecter</button>
     <button class="btn" data-show="connecte" data-go="sante">Continuer</button>
-    <button class="btn" data-show="refus" data-action="bt-ask">Autoriser le Bluetooth</button>
+    <button class="btn" data-show="refus" data-action="bt-settings">Ouvrir Réglages</button>
     <button class="btn" data-show="echec" data-action="bt-search">Réessayer</button>
     <button class="link" data-show="permission trouve echec refus" data-action="aide">Besoin d'aide ?</button>
   </div>
@@ -223,7 +225,7 @@
   <h1 id="t-notifs">Ne rate aucune borne</h1>
   <p class="sub">On te prévient seulement quand ça vaut le coup. Deux ou trois fois par semaine, pas plus.</p>
   <div class="notif-demo" aria-label="Exemples de notifications">
-    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>maintenant</small><em>Nouvelle borne à 400 m : la Tour de la Chaîne t'attend (+5 % de ville).</em></span></div>
+    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>maintenant</small><em>Borne du jour : le Musée Maritime t'attend à 1,5 km (+5 % de ville).</em></span></div>
     <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>hier</small><em>Plus qu'une borne avant ton −5 % chez Intersport.</em></span></div>
   </div>
   <div class="actions">
@@ -239,52 +241,55 @@
     <button class="avatar" data-go="profil" aria-label="Mon profil"><span data-bind="initiale"></span></button>
   </header>
 
-  <!-- Forme du jour (inspiré de Bevel et WHOOP) : valeurs simulées -->
-  <ul class="rings" data-rings aria-label="Ta forme aujourd'hui"></ul>
-
-  <!-- La promesse MoveLocal : la ville qui se découvre, le palier et la borne du jour -->
-  <section class="card city" aria-label="Ta ville">
-    <div data-gauge-live></div>
-    <p class="gauge-lbl">de La Rochelle explorée</p>
-    <p class="palier-row"><b data-bind="h-palier"></b><small data-bind="h-reste"></small></p>
-    <span class="bar" aria-hidden="true"><i data-width="h-palier"></i></span>
-    <button class="next-card" data-go="detail">
-      <svg class="i pin" aria-hidden="true"><use href="#i-map"/></svg>
-      <span><small>Borne du jour</small><b data-bind="next-nom"></b><em data-bind="next-dist"></em></span>
-      <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
-    </button>
-  </section>
-
-  <h2 class="h2">Ta santé</h2>
-  <div class="tiles">
-    <div class="tile"><span class="t-h"><svg class="i" style="color:#ff375f" aria-hidden="true"><use href="#i-heart"/></svg>FC au repos</span><b>54<small> bpm</small></b><em>2 de moins que ta moyenne</em></div>
-    <div class="tile"><span class="t-h"><svg class="i" style="color:#ff9500" aria-hidden="true"><use href="#i-run"/></svg>Distance</span><b data-bind="km"></b><em data-bind="pas-txt"></em></div>
-    <button class="tile wide trend lock" data-go="premium" data-pro="off">
-      <span class="t-h"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Premium</span></span>
-      <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".12"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#4a86f7" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-      <em>Débloque tes tendances : cœur, sommeil, énergie.</em>
-    </button>
-    <div class="tile wide trend" data-pro="on">
-      <span class="t-h"><svg class="i" style="color:var(--blue)" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours</span>
-      <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".12"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#4a86f7" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
-      <em><b class="up">+6 %</b> depuis le mois dernier : tes nuits sont plus régulières.</em>
-    </div>
-  </div>
-
-  <button class="pro-card" data-go="premium" data-pro="off">
-    <span class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</span>
-    <b>Défis exclusifs et analyses avancées</b>
-    <small>À partir de 2,50 €/mois · l'essentiel reste gratuit</small>
-    <span class="pro-go">Découvrir<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  <!-- La promesse MoveLocal : la ville se colore, le prochain palier débloque une récompense -->
+  <button class="city" data-go="recompenses">
+    <span class="donut" data-donut aria-hidden="true"></span>
+    <span class="city-txt"><small class="eyebrow">Ta ville</small><b><span data-bind="pct"></span> de La Rochelle explorée</b><small data-bind="h-count"></small></span>
+    <span class="city-palier">
+      <span class="palier-row"><span data-bind="h-reste"></span><span class="reward-chip"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg><span data-bind="h-reward"></span></span></span>
+      <span class="bar" aria-hidden="true"><i data-width="h-palier"></i></span>
+    </span>
   </button>
 
-  <h2 class="h2">Autour de toi</h2>
-  <button class="mini-map" data-go="carte" aria-label="Ouvrir la carte des bornes"><span data-map="mini"></span></button>
+  <div class="h-row"><h2 class="h2">Autour de toi</h2><button class="link sm" data-go="carte">Voir la carte</button></div>
+  <div class="near">
+    <div class="near-map lmap" data-lmap="accueil" data-go="carte" aria-hidden="true"></div>
+    <button class="near-card" data-go="detail">
+      <span class="pin jour" aria-hidden="true"></span>
+      <span class="grow"><small>Borne du jour</small><b data-bind="next-nom"></b><em data-bind="next-dist"></em><small data-bind="next-plan"></small></span>
+      <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+    </button>
+  </div>
+
+  <div class="h-row"><h2 class="h2">Ta santé</h2><span class="sync" data-if-sante="true"><i class="dot-ok"></i>Synchronisé il y a 2 min</span></div>
+  <div data-if-sante="true">
+    <ul class="rings" data-rings aria-label="Ta forme aujourd'hui"></ul>
+    <div class="tiles" data-tiles></div>
+  </div>
+  <div class="empty" data-if-sante="false">
+    <svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>
+    <p><b>Relie l'app Santé</b><br>Pour suivre ton énergie, ton sommeil et ton cœur chaque jour.</p>
+    <button class="btn ghost" data-action="sante-home">Connecter à Santé</button>
+  </div>
+
+  <!-- Un seul encart Premium : la tendance floutée donne envie, le prix est clair -->
+  <button class="pro-card" data-go="premium" data-pro="off">
+    <span class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</span>
+    <span class="pro-spark"><svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".14"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#8cb0ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></span>
+    <b>Tes tendances sur 30 jours et des défis exclusifs</b>
+    <small>3,99 €/mois ou 29,99 €/an · l'essentiel reste gratuit</small>
+    <span class="pro-go">Découvrir Premium<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span>
+  </button>
+  <div class="tile wide trend" data-pro="on">
+    <span class="t-h"><svg class="i" style="color:#8cb0ff" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill">Premium</span></span>
+    <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".14"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#8cb0ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <em><b class="up">+6 %</b> depuis le mois dernier : tes nuits sont plus régulières.</em>
+  </div>
 </section>
 
 <!-- ============ 5 · ACTION PRINCIPALE : valider une borne ============ -->
 <section class="scr scr-full" id="borne" aria-labelledby="t-borne">
-  <div class="map-full" data-map="borne"></div>
+  <div class="map-full lmap" data-lmap="borne" aria-hidden="true"></div>
   <button class="icon-btn floating" data-go="detail" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
   <p class="chip"><i class="dot-ok"></i><span data-bind="borne-chip"></span></p>
   <div class="sheet">
@@ -298,15 +303,17 @@
 
 <!-- ============ 6 · DÉTAIL d'une borne ============ -->
 <section class="scr scr-full" id="detail" aria-labelledby="t-detail">
-  <div class="hero" aria-hidden="true" data-hero></div>
-  <button class="icon-btn floating" data-go="accueil" aria-label="Retour à l'accueil"><svg class="i"><use href="#i-back"/></svg></button>
+  <div class="hero lmap" data-lmap="detail" aria-hidden="true"></div>
+  <button class="icon-btn floating" data-action="back" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
   <div class="detail-body">
+    <p class="eyebrow" data-bind="d-n"></p>
     <h1 id="t-detail" data-bind="d-nom"></h1>
     <p class="tags"><span data-bind="d-type"></span><span data-bind="d-epoque"></span></p>
     <dl class="rows">
       <div><dt>Distance</dt><dd data-bind="d-dist"></dd></div>
+      <div><dt>En courant</dt><dd data-bind="d-course"></dd></div>
       <div><dt>À pied</dt><dd data-bind="d-pied"></dd></div>
-      <div><dt>Récompense</dt><dd class="blue">+5 % de ville</dd></div>
+      <div><dt>Récompense</dt><dd class="blue" data-bind="d-rec"></dd></div>
     </dl>
     <div class="palier">
       <b data-bind="palier-txt"></b>
@@ -327,8 +334,8 @@
   <span class="bar big" aria-hidden="true"><i data-width="pct"></i></span>
   <p class="center blue strong" data-bind="c-pct"></p>
   <div class="reward" data-show-if="reward">
-    <div><small>Récompense débloquée</small><b>−5 % chez Intersport</b><small>Valable 30 jours. Présente le QR code en caisse.</small></div>
-    <div class="qr" data-qr role="img" aria-label="QR code de la réduction (démo)"></div>
+    <div><small>Récompense débloquée</small><b>−5 % chez Intersport</b><small>Code <span data-bind="c-code"></span> · valable 30 jours</small><button class="link sm" data-go="recompenses">Voir dans mes récompenses</button></div>
+    <div class="qr" data-qr="conf" role="img" aria-label="QR code du coupon Intersport"></div>
   </div>
   <p class="note" data-show-if="noreward"><svg class="i"><use href="#i-star"/></svg><span data-bind="c-next"></span></p>
   <div class="actions">
@@ -338,34 +345,62 @@
 
 <!-- ============ ONGLETS (base à compléter) ============ -->
 <section class="scr has-tabs" id="carte" aria-labelledby="t-carte">
-  <h1 id="t-carte">Carte des bornes</h1>
-  <div class="map-card" data-map="carte"></div>
+  <h1 id="t-carte">Carte</h1>
+  <p class="sub" data-bind="carte-sum"></p>
+  <div class="map-big lmap" data-lmap="carte" role="region" aria-label="Carte des bornes et des partenaires"></div>
+  <div class="filters" role="group" aria-label="Filtrer les lieux">
+    <button class="chip-f" data-action="filtre" data-filtre="tout" aria-pressed="true">Tout</button>
+    <button class="chip-f" data-action="filtre" data-filtre="todo" aria-pressed="false">À découvrir</button>
+    <button class="chip-f" data-action="filtre" data-filtre="done" aria-pressed="false">Validées</button>
+    <button class="chip-f" data-action="filtre" data-filtre="partner" aria-pressed="false">Partenaires</button>
+  </div>
   <ul class="list" data-list="bornes"></ul>
 </section>
 
 <section class="scr has-tabs" id="defis" aria-labelledby="t-defis">
   <h1 id="t-defis">Défis</h1>
-  <p class="sub">Exemples de défis de la semaine (prototype).</p>
+  <p class="sub">Relève des défis pour gagner des badges et colorer la ville plus vite.</p>
   <ul class="list" data-list="defis"></ul>
 </section>
 
 <section class="scr has-tabs" id="profil" aria-labelledby="t-profil">
   <h1 id="t-profil">Profil</h1>
   <div class="card row-card"><span class="avatar" aria-hidden="true"><span data-bind="initiale"></span></span><span><b data-bind="prenom"></b><small data-bind="niveau-txt"></small></span></div>
+  <dl class="stats">
+    <div><dd data-bind="p-bornes"></dd><dt>bornes validées</dt></div>
+    <div><dd data-bind="p-km"></dd><dt>km aujourd'hui</dt></div>
+    <div><dd data-bind="p-rew"></dd><dt>coupons</dt></div>
+  </dl>
   <button class="pro-row" data-go="premium"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg><span><b>Abonnement</b><small data-bind="pro-txt"></small></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
   <h2 class="h2">Mon bracelet</h2>
-  <div class="device"><img class="device-img" src="bracelet.png" alt="" width="44" height="44"><span class="device-txt"><b>MoveLocal Band</b><small>ML-2047</small></span><span class="badge-ok"><svg class="i"><use href="#i-check"/></svg>Connecté</span></div>
+  <div class="device"><img class="device-img" src="bracelet.png" alt="" width="44" height="44"><span class="device-txt"><b>MoveLocal Band</b><small data-bind="p-dev"></small></span>
+    <span class="badge-ok" data-dev="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Connecté</span><span class="badge-ok danger" data-dev="off">Désactivé</span></div>
+  <button class="row-btn" data-action="lost"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-bind="lost-txt"></span></button>
+  <h2 class="h2">Autorisations</h2>
+  <label class="toggle"><span>Santé (cœur, sommeil, pas)</span><input type="checkbox" role="switch" data-perm="sante"></label>
+  <label class="toggle"><span>Position pendant l'utilisation</span><input type="checkbox" role="switch" data-perm="geo"></label>
+  <label class="toggle"><span>Notifications</span><input type="checkbox" role="switch" data-perm="notifs"></label>
   <h2 class="h2">Mes données</h2>
-  <label class="toggle"><span>Position pendant l'utilisation</span><input type="checkbox" role="switch" id="geo-toggle"></label>
   <button class="btn ghost" data-action="export">Télécharger mes données</button>
-  <p class="fine">Tes données restent les tiennes (RGPD, Data Act) : tu peux les télécharger ou les effacer à tout moment.</p>
-  <button class="link" data-action="reset">Effacer mes données et recommencer</button>
+  <p class="fine">Tes données restent les tiennes (RGPD, Data Act) : chiffrées, jamais vendues ni montrées aux commerçants. Tu peux les télécharger ou les effacer à tout moment.</p>
+  <button class="link danger" data-action="reset">Supprimer mon compte</button>
+</section>
+
+<!-- Récompenses : coupons des paliers (QR à présenter en caisse), paliers, partenaires -->
+<section class="scr has-tabs" id="recompenses" aria-labelledby="t-recompenses">
+  <h1 id="t-recompenses">Récompenses</h1>
+  <p class="sub">Offertes par les commerçants partenaires de La Rochelle.</p>
+  <div data-coupons></div>
+  <h2 class="h2">Paliers</h2>
+  <ul class="list" data-list="paliers"></ul>
+  <h2 class="h2">Partenaires</h2>
+  <ul class="list" data-list="partenaires"></ul>
 </section>
 
 <!-- Premium (paywall façon Bevel) : comparatif gratuit / premium et formules. Prix : hypothèses du groupe. -->
 <section class="scr scr-pro" id="premium" aria-labelledby="t-premium">
   <header class="top">
-    <button class="icon-btn" data-go="accueil" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><span class="spacer"></span>
+    <button class="icon-btn" data-action="back" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><span class="spacer"></span>
   </header>
   <p class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</p>
   <h1 id="t-premium">Va plus loin que la carte</h1>
@@ -382,15 +417,15 @@
     </fieldset>
     <div class="actions">
       <button class="btn" data-action="pro-buy" data-bind="pro-cta">S'abonner pour 29,99 €/an</button>
-      <p class="fine center">Sans engagement, résiliable à tout moment. Prototype : aucun paiement réel.</p>
-      <button class="link" data-go="defis">Parraine un ami : 1 mois offert à vous deux</button>
+      <p class="fine center">Renouvellement automatique, résiliable à tout moment dans Réglages.</p>
+      <div class="links-row"><button class="link sm" data-action="restore">Restaurer mes achats</button><button class="link sm" data-action="parrain">Parrainer un ami</button></div>
     </div>
   </div>
   <div data-pro="on">
     <div class="note"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><p><b>Premium est actif.</b> <span data-bind="pro-plan"></span></p></div>
     <div class="actions">
       <button class="btn" data-go="accueil">Voir mes analyses</button>
-      <button class="link" data-action="pro-stop">Résilier (démo)</button>
+      <button class="link" data-action="pro-manage">Gérer l'abonnement</button>
     </div>
   </div>
 </section>
@@ -398,6 +433,7 @@
 <nav class="tabs" aria-label="Navigation principale">
   <button data-go="accueil"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg>Accueil</button>
   <button data-go="carte"><svg class="i" aria-hidden="true"><use href="#i-map"/></svg>Carte</button>
+  <button data-go="recompenses"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg>Récompenses</button>
   <button data-go="defis"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg>Défis</button>
   <button data-go="profil"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg>Profil</button>
 </nav>
@@ -420,7 +456,7 @@
 </main>
 
 <!-- Démo : repartir de zéro (lancement, onboarding, autorisations…). Hors de l'écran sur ordinateur. -->
-<button class="restart" data-action="restart" aria-label="Recommencer la démo depuis le début"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg><span class="restart-txt">Recommencer la démo</span></button>
+<button class="restart" data-action="restart" aria-label="Recommencer depuis le début"><svg class="i" aria-hidden="true"><use href="#i-restart"/></svg><span class="restart-txt">Recommencer</span></button>
 
 <!-- Aide (« Besoin d'aide ? ») -->
 <dialog id="aide" aria-labelledby="t-aide">
