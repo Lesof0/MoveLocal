@@ -148,6 +148,8 @@ let curId = null, prevId = null;
 function show(id) {
   const scr = document.getElementById(id);
   if (!scr || !scr.classList.contains("scr")) return go(st.ready ? "accueil" : "lancement", true);
+  // compte déjà inscrit (ex. retour arrière de Safari) : pas de retour dans l'inscription, sinon l'étape 6 perd ses deux boutons
+  if (st.ready && ["onboarding", "bienvenue", "appairage", "sante", "position", "notifs"].includes(id)) return go("accueil", true);
   if (id !== curId) { prevId = curId; curId = id; }
   timers.forEach(clearTimeout); timers = [];
   $$(".scr").forEach(s => s.classList.toggle("on", s === scr));
@@ -546,6 +548,10 @@ const ACTIONS = {
   },
   "notif-later"() { st.notifs = false; save(); go("premium"); },
   "pro-skip"() { pret(); },
+  inscription() { // « Commencer » = nouveau compte : on repart de zéro (en gardant le thème)
+    if (st.ready) { const theme = st.theme; st = neuf(); st.theme = theme; save(); }
+    go("bienvenue");
+  },
   async "pro-buy"() {
     const mois = $('input[name="plan"]:checked').value === "mois";
     const choix = await iosAlert({
