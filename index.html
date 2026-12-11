@@ -286,7 +286,7 @@
     <span class="pro-go">Découvrir Premium<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span>
   </button>
   <div class="tile wide trend" data-pro="on">
-    <span class="t-h"><svg class="i" style="color:#8cb0ff" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill">Premium</span></span>
+    <span class="t-h"><svg class="i" style="color:var(--blue-txt)" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill">Premium</span></span>
     <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".14"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#8cb0ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
     <em><b class="up">+6 %</b> depuis le mois dernier : tes nuits sont plus régulières.</em>
   </div>
@@ -406,9 +406,12 @@
   <div class="device"><img class="device-img" src="bracelet.png" alt="" width="44" height="44"><span class="device-txt"><b>MoveLocal Band</b><small data-bind="p-dev"></small></span>
     <span class="badge-ok" data-dev="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Connecté</span><span class="badge-ok danger" data-dev="off">Désactivé</span></div>
   <button class="row-btn" data-action="lost"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-bind="lost-txt"></span></button>
+  <h2 class="h2">Apparence</h2>
+  <label class="toggle"><span>Mode clair</span><input type="checkbox" role="switch" data-clair></label>
   <h2 class="h2">Autorisations</h2>
   <label class="toggle"><span>Santé (cœur, sommeil, pas)</span><input type="checkbox" role="switch" data-perm="sante"></label>
   <label class="toggle"><span>Position pendant l'utilisation</span><input type="checkbox" role="switch" data-perm="geo"></label>
+  <label class="toggle"><span>Appareils à proximité (bornes NFC)</span><input type="checkbox" role="switch" data-perm="proches"></label>
   <label class="toggle"><span>Notifications</span><input type="checkbox" role="switch" data-perm="notifs"></label>
   <h2 class="h2">Mes données</h2>
   <button class="btn ghost" data-action="export">Télécharger mes données</button>
@@ -434,7 +437,7 @@
   </header>
   <p class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</p>
   <h1 id="t-premium">Va plus loin que la carte</h1>
-  <p class="sub">L'essentiel reste gratuit. Premium ajoute des défis exclusifs et des analyses avancées de ta forme.</p>
+  <p class="sub">L'essentiel reste gratuit. Premium renforce chaque récompense, ajoute des défis exclusifs et des analyses avancées de ta forme.</p>
   <table class="cmp">
     <thead><tr><th scope="col"><span class="sr">Fonction</span></th><th scope="col">Gratuit</th><th scope="col">Premium</th></tr></thead>
     <tbody data-offre></tbody>

@@ -593,3 +593,25 @@ dialog::backdrop{background:rgba(15,26,51,.45)}
 .dlg-head h2{font-size:20px}
 .tips{padding-left:20px;display:grid;gap:8px;font-size:15px;margin-bottom:8px}
 dialog .btn{margin-top:12px}
+
+/* ---------- Mode clair (Profil > Apparence). Les blocs de marque (splash, onboarding, Premium, carte de ville) restent sombres.
+   Contrastes AA : --mute 5,6:1 et --blue-txt 5,2:1 sur --bg. ---------- */
+:root[data-theme=light]{
+  color-scheme:light;
+  --blue-txt:#1f5fd6; --blue-50:#e8f0fe; --blue-100:#d3e2fd; --blue-200:#a9c5f8;
+  --ink:#0f1a33; --mute:#56627e; --line:#dce2ed; --surface:#fff; --surface-2:#eef2f8; --bg:#f5f7fb;
+  --ok:#1a7f3c; --bad:#c8362b; --bad-50:#fde8e6;
+}
+[data-theme=light] .lmap .leaflet-tile-pane,[data-theme=light] .ios-map .leaflet-tile-pane{filter:none}
+[data-theme=light] .lmap,[data-theme=light] .leaflet-container,[data-theme=light] .near{background:#e9edf2}
+[data-theme=light] :is(.icon-btn.floating,.near-card,.chip){background:rgba(255,255,255,.9);box-shadow:0 2px 12px rgba(15,26,51,.15)}
+[data-theme=light] .tabs{background:rgba(250,251,253,.92)}
+[data-theme=light] .leaflet-control-attribution{background:rgba(255,255,255,.75)!important}
+[data-theme=light] .pin{border-color:#fff}
+[data-theme=light] .m-bolt{background:#30d158}
+[data-theme=light] .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(15,26,51,.15)}
+@media (min-width:640px){
+  [data-theme=light] body:not(:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium])) .sb{color:#0f1a33}
+  [data-theme=light] body:not(:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium])) .home-ind{background:#0f1a33}
+}
+.pro-up{color:var(--blue-txt);font-weight:600}
