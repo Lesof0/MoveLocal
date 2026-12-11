@@ -66,7 +66,7 @@ const PALIERS = [
   { pct: 75, p: "paix", txt: "Un petit-déjeuner offert au Café de la Paix", court: "Petit-déj offert", pro: "Un petit-déjeuner pour deux au Café de la Paix", proCourt: "Petit-déj pour deux" },
   { pct: 100, p: "intersport", txt: "−15\u00a0% chez Intersport et badge La Rochelle complète", court: "−15\u00a0% Intersport", pro: "−25\u00a0% chez Intersport et badge La Rochelle complète", proCourt: "−25\u00a0% Intersport" },
 ];
-const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", off: false, proches: false, theme: "sombre",
+const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", off: false, proches: false, theme: "sombre", metrique: "energie", periode: 30,
   pct: 0, km: 5.2, pas: 7500, semaine: 0, done: [], next: "lanterne", last: null, coupons: [] };
 
 /* ---------- État (gardé sur le téléphone) ---------- */
@@ -278,6 +278,30 @@ const RENDER = {
     bind("pro-plan", st.plan === "mois" ? "Formule mensuelle, 3,99 € par mois." : "Formule annuelle, 29,99 € par an.");
   },
 
+  analyse() {
+    const id = METRIQUES[st.metrique] && METRIQUES[st.metrique].ico ? st.metrique : "energie", M = METRIQUES[id];
+    const n = st.premium ? st.periode || 30 : 7, d = serie(id, n), moy = moyenne(d), auj = d[n - 1];
+    bind("a-nom", M.nom);
+    $("[data-a-ico]").style.background = M.c;
+    $("[data-a-ico]").innerHTML = `<svg class="i" aria-hidden="true"><use href="#${M.ico}"/></svg>`;
+    const ecart = moy ? (auj - moy) / moy * 100 : 0, classe = Math.abs(ecart) < 1 ? "" : (ecart > 0) === M.haut ? "bon" : "mal";
+    const debut = new Date(Date.now() - (n - 1) * 864e5).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    const seg = [7, 30, 90].map(p => `<button data-action="periode" data-p="${p}" aria-pressed="${p === n}">${!st.premium && p > 7 ? '<svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="sr">Premium : </span>' : ""}${p} jours</button>`).join("");
+    let html = `<div class="a-today"><span>Aujourd'hui</span><b>${M.f(auj)}</b><span class="delta ${classe}">${classe ? `${pctTxt(ecart)} vs ta moyenne` : "Dans ta moyenne"}</span></div>
+      <div class="seg a-seg" role="group" aria-label="Période">${seg}</div>
+      ${graphe(d, M)}<div class="g-x"><span>${debut}</span><span>- - moyenne</span><span>aujourd'hui</span></div>
+      <dl class="stats"><div><dd>${M.f(moy)}</dd><dt>moyenne</dt></div><div>${M.repos ? `<dd>${d.filter(v => v > 0).length}/${n}</dd><dt>jours actifs</dt>` : `<dd>${M.f(Math.min(...d))}</dd><dt>minimum</dt>`}</div><div><dd>${M.f(Math.max(...d))}</dd><dt>maximum</dt></div></dl>`;
+    if (st.premium) {
+      const d60 = serie(id, 60), m2 = moyenne(d60.slice(30)), evol = (m2 - moyenne(d60.slice(0, 30))) / moyenne(d60.slice(0, 30)) * 100;
+      html += carteA('<svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Ce que ça veut dire', `<p>${M.lecture(m2, evol)}</p>`) + M.plus();
+    } else {
+      html += `<div class="locked"><div class="locked-blur" aria-hidden="true">${graphe(serie(id, 30), M)}${carteA("Ce que ça veut dire", "<p>Ton analyse détaillée, expliquée simplement, chaque jour.</p>")}</div>
+        <div class="locked-txt"><span class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</span>
+        <b>Analyse avancée</b><small>${M.teaser}</small><button class="btn" data-go="premium">Débloquer avec Premium</button></div></div>`;
+    }
+    $("[data-analyse]").innerHTML = html;
+  },
+
   profil() {
     bind("prenom", st.prenom || "Manon");
     bind("initiale", (st.prenom || "M")[0].toUpperCase());
@@ -421,6 +445,8 @@ const ACTIONS = {
     if (!st.proches && await demandeProches() === null) return;
     go("trajet");
   },
+  analyse(t) { st.metrique = t.dataset.m; save(); go("analyse"); },
+  periode(t) { const p = +t.dataset.p; if (p > 7 && !st.premium) return go("premium"); st.periode = p; save(); RENDER.analyse(); },
   mode(t) { st.mode = t.dataset.mode; save(); RENDER.trajet(); },
   back() { if (prevId) history.back(); else go("accueil"); },
   filtre(t) { filtre = t.dataset.filtre; RENDER.carte(); },
@@ -678,16 +704,89 @@ function mini([type, d], c) {
   if (type === "phases") return `<span class="phases" aria-hidden="true">${d.map((p, i) => `<i style="flex:${p};background:${c};opacity:${[1, .6, .3][i]}"></i>`).join("")}</span>`;
   return `<span class="bar" aria-hidden="true"><i style="width:${Math.min(100, d * 100)}%;background:${c}"></i></span>`;
 }
+/* ---------- Analyse d'une métrique (valeurs simulées, stables d'une ouverture à l'autre) ---------- */
+const hm = v => { const t = Math.round(v); return `${Math.floor(t / 60)} h ${String(t % 60).padStart(2, "0")}`; };
+const moyenne = d => d.reduce((a, b) => a + b, 0) / d.length;
+const pctTxt = v => `${v > 0 ? "+" : "−"}${fr(Math.abs(Math.round(v)))} %`;
+// base = moyenne récente ; pente = gain sur 90 jours ; amp = rythme de la semaine ; bruit = variation d'un jour ; repos = part de jours sans sortie
+const METRIQUES = {
+  energie: { nom: "Énergie", ico: "i-bolt", c: "#30d158", type: "ligne", base: 74, pente: 9, amp: 6, bruit: 10, auj: () => 78, f: v => Math.round(v) + " %", haut: true,
+    teaser: "Ce qui fait monter ou baisser ton énergie, et ta tendance sur 30 et 90 jours.",
+    lecture: (m, e) => `Ton énergie moyenne est de ${Math.round(m)} % sur 30 jours (${pctTxt(e)} par rapport au mois d'avant). Elle suit surtout ton sommeil : après une nuit de plus de 7 h 30, elle dépasse souvent 80 %.`,
+    plus: () => carteA("Ce qui fait ton énergie", barresH([["Sommeil", 86, "#7d7aff", "Aide"], ["Variabilité cardiaque", 72, "#ff375f", "Aide"], ["Charge des 7 derniers jours", 58, "#ff9f0a", "Freine"]]))
+      + carteA("Conseil du jour", "<p>Tu as bien récupéré : c'est un bon jour pour une sortie plus longue. La borne du Musée Maritime ajoute 1,5 km à ton parcours habituel.</p>") },
+  sommeil: { nom: "Sommeil", ico: "i-moon", c: "#7d7aff", type: "ligne", base: 438, pente: 18, amp: 22, bruit: 50, auj: () => 452, f: hm, haut: true,
+    teaser: "Tes phases de sommeil, ta régularité et ta dette de sommeil.",
+    lecture: (m, e) => `Tu dors en moyenne ${hm(m)} par nuit sur 30 jours (${pctTxt(e)} par rapport au mois d'avant). Tes nuits sont plus régulières : tu te couches vers 23 h 18, à 24 minutes près.`,
+    plus: () => carteA("Tes phases, en moyenne", barresH([["Léger", 52, "#7d7aff", "3 h 46"], ["Paradoxal", 24, "#7d7aff", "1 h 44"], ["Profond", 18, "#7d7aff", "1 h 18"], ["Éveillé", 6, "#9aa8c6", "26 min"]]))
+      + carteA("Régularité", '<dl class="stats"><div><dd>23 h 18</dd><dt>coucher moyen</dt></div><div><dd>± 24 min</dd><dt>écart</dt></div><div><dd>−35 min</dd><dt>dette 7 j</dt></div></dl>') },
+  fc: { nom: "FC au repos", ico: "i-heart", c: "#ff375f", type: "ligne", base: 55, pente: -3, amp: .8, bruit: 2, auj: () => 54, f: v => Math.round(v) + " bpm", haut: false,
+    teaser: "Ta variabilité cardiaque, tes zones cardio et l'explication de tes chiffres.",
+    lecture: (m, e) => `Ta fréquence cardiaque au repos est de ${Math.round(m)} bpm en moyenne sur 30 jours (${pctTxt(e)} par rapport au mois d'avant). Une FC au repos qui baisse doucement montre en général que ta forme progresse.`,
+    plus: () => carteA("Variabilité cardiaque (VFC)", `<div class="a-mini"><b>58 <small>ms</small></b><span class="delta bon">+6 ms en 30 jours</span></div>${graphe(serie("vfc", 30), METRIQUES.vfc)}<p>Plus ta VFC est haute par rapport à ta moyenne, mieux ton corps a récupéré entre deux sorties.</p>`)
+      + carteA("Tes zones cardio pendant les sorties (30 jours)", barresH([["Zone 1 · facile", 22, "#64d2ff", "22 %"], ["Zone 2 · endurance", 41, "#30d158", "41 %"], ["Zone 3 · tempo", 24, "#ffd60a", "24 %"], ["Zone 4 · seuil", 10, "#ff9f0a", "10 %"], ["Zone 5 · max", 3, "#ff375f", "3 %"]])) },
+  vfc: { nom: "VFC", c: "#ff375f", type: "ligne", base: 54, pente: 8, amp: 2, bruit: 6, auj: () => 58, f: v => Math.round(v) + " ms", haut: true },
+  pas: { nom: "Pas", ico: "i-run", c: "#ff9f0a", type: "barres", base: 8400, pente: 1500, amp: 2500, bruit: 3500, auj: () => st.pas, f: v => fr(Math.round(v / 10) * 10), haut: true,
+    teaser: "Tes jours les plus actifs et ce que les bornes changent à ta semaine.",
+    lecture: (m, e) => `Tu fais en moyenne ${fr(Math.round(m / 10) * 10)} pas par jour sur 30 jours (${pctTxt(e)} par rapport au mois d'avant). Les jours où tu valides une borne, tu fais environ 2 400 pas de plus.`,
+    plus: () => carteA("Tes jours les plus actifs", semaine("pas")) },
+  distance: { nom: "Distance", ico: "i-map", c: "#4a86f7", type: "barres", base: 4.8, pente: 1, amp: 2, bruit: 3, repos: .18, auj: () => st.km, f: v => fr(Math.round(v * 10) / 10) + " km", haut: true,
+    teaser: "Ta distance par semaine, tes jours les plus actifs et l'effet des bornes.",
+    lecture: (m, e) => `Tu parcours ${fr(Math.round(m * 70) / 10)} km par semaine en moyenne (${pctTxt(e)} par rapport au mois d'avant). Depuis que tu explores la ville, tes sorties sont plus longues : les bornes t'emmènent plus loin que ta boucle habituelle.`,
+    plus: () => carteA("Tes jours les plus actifs", semaine("distance")) + carteA("Effet MoveLocal", `<dl class="stats"><div><dd>+1,8 km</dd><dt>par sortie avec borne</dt></div><div><dd>${st.done.length}</dd><dt>bornes validées</dt></div><div><dd>${new Set(st.done.map(b => borne(b).quartier)).size}</dd><dt>quartiers</dt></div></dl>`) },
+  calories: { nom: "Calories actives", ico: "i-bolt", c: "#30d158", type: "barres", base: 430, pente: 50, amp: 110, bruit: 160, repos: .1, auj: () => 412, f: v => fr(Math.round(v)) + " kcal", haut: true,
+    teaser: "Ta dépense sur 30 et 90 jours et tes jours les plus actifs.",
+    lecture: (m, e) => `Tu dépenses en moyenne ${fr(Math.round(m))} kcal actives par jour sur 30 jours (${pctTxt(e)} par rapport au mois d'avant). Ton objectif de 500 kcal est atteint surtout les jours de sortie longue.`,
+    plus: () => carteA("Tes jours les plus actifs", semaine("calories")) },
+  minutes: { nom: "Minutes actives", ico: "i-chart", c: "#64d2ff", type: "barres", base: 35, pente: 6, amp: 14, bruit: 20, repos: .1, auj: () => 38, f: v => Math.round(v) + " min", haut: true,
+    teaser: "Tes minutes actives sur 30 et 90 jours et ton intensité.",
+    lecture: (m, e) => `Tu bouges ${Math.round(m)} minutes par jour en moyenne sur 30 jours (${pctTxt(e)} par rapport au mois d'avant), au-dessus des 30 minutes conseillées pour rester en forme.`,
+    plus: () => carteA("Tes jours les plus actifs", semaine("minutes")) },
+};
+function serie(id, n) { // 90 jours simulés, le dernier = aujourd'hui
+  const M = METRIQUES[id]; let s = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296, out = [];
+  for (let i = 0; i < 90; i++) {
+    let v = M.base - M.pente * (1 - i / 89) + M.amp * Math.sin(i * 2 * Math.PI / 7 + 1) + (r() - .5) * M.bruit;
+    if (M.repos && r() < M.repos) v = 0;
+    out.push(Math.max(0, v));
+  }
+  out[89] = M.auj();
+  return out.slice(90 - n);
+}
+function graphe(d, M) {
+  const W = 320, H = 140, n = d.length, mx = Math.max(...d) * 1.08, mn = M.type === "ligne" ? Math.min(...d) * .94 : 0;
+  const y = v => H - 4 - (v - mn) / (mx - mn || 1) * (H - 12), moy = moyenne(d);
+  let marks;
+  if (M.type === "barres") {
+    const w = W / n;
+    marks = d.map((v, i) => `<rect x="${(i * w + w * .18).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(w * .64).toFixed(1)}" height="${Math.max(0, H - 4 - y(v)).toFixed(1)}" rx="${Math.min(3, w * .3).toFixed(1)}" fill="${M.c}" opacity="${i === n - 1 ? 1 : .55}"/>`).join("");
+  } else {
+    const x = i => (i * (W - 6) / (n - 1)).toFixed(1), p = d.map((v, i) => `${x(i)},${y(v).toFixed(1)}`).join(" L");
+    marks = `<path d="M${p} L${x(n - 1)},${H} L0,${H}Z" fill="${M.c}" opacity=".14"/><path d="M${p}" fill="none" stroke="${M.c}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(d[n - 1]).toFixed(1)}" r="4.5" fill="${M.c}"/>`;
+  }
+  return `<svg class="g" viewBox="0 0 ${W} ${H}" role="img" aria-label="${M.nom} sur ${n} jours : moyenne ${M.f(moy)}, aujourd'hui ${M.f(d[n - 1])}">${marks}<line class="g-moy" x1="0" x2="${W}" y1="${y(moy).toFixed(1)}" y2="${y(moy).toFixed(1)}"/></svg>`;
+}
+const carteA = (titre, corps) => `<section class="card-a"><h2>${titre}</h2>${corps}</section>`;
+const barresH = rows => rows.map(([l, p, c, v]) => `<div class="hb"><span>${l}</span><span class="bar" aria-hidden="true"><i style="width:${p}%;background:${c}"></i></span><em>${v}</em></div>`).join("");
+function semaine(id) { // moyenne par jour de la semaine sur 4 semaines
+  const d = serie(id, 28), M = METRIQUES[id], jours = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], somme = Array(7).fill(0);
+  d.forEach((v, i) => { somme[new Date(Date.now() - (27 - i) * 864e5).getDay()] += v / 4; });
+  const ordre = [1, 2, 3, 4, 5, 6, 0], mx = Math.max(...somme), top = somme.indexOf(mx);
+  return `<div class="week">${ordre.map(j => `<span><i style="height:${Math.max(4, somme[j] / mx * 100)}%;background:${M.c};opacity:${j === top ? 1 : .45}"></i>${jours[j].slice(0, 3)}.</span>`).join("")}</div>
+    <p>Ton meilleur jour : le ${jours[top]}, avec ${M.f(mx)} en moyenne.</p>`;
+}
+
 function tuiles() {
   return [
-    ["i-heart", "#ff375f", "FC au repos", "54", "bpm", "2 de moins que ta moyenne", ["spark", [57, 56, 57, 55, 56, 55, 54]]],
-    ["i-moon", "#7d7aff", "Sommeil", "7 h 32", "", "Profond 1 h 24 · paradoxal 1 h 51", ["phases", [19, 57, 24]]],
-    ["i-run", "#ff9f0a", "Pas", fr(st.pas), "", "Objectif 10 000", ["jauge", st.pas / 10000]],
-    ["i-map", "#4a86f7", "Distance", fr(st.km), "km", "Dont 3,1 km en courant", ["bars", [3.2, 0, 6.1, 2.4, 0, 8.3, st.km]]],
-    ["i-bolt", "#30d158", "Calories actives", "412", "kcal", "Objectif 500 kcal", ["jauge", .82]],
-    ["i-chart", "#64d2ff", "Minutes actives", "38", "min", "Objectif 30 min atteint", ["bars", [22, 0, 41, 18, 0, 52, 38]]],
-  ].map(([ico, c, l, v, u, s, g]) => `<div class="tile"><span class="t-h"><svg class="i" style="color:${c}" aria-hidden="true"><use href="#${ico}"/></svg>${l}</span>
-    <b>${v}${u ? `<small> ${u}</small>` : ""}</b>${mini(g, c)}<em>${s}</em></div>`).join("");
+    ["fc", "i-heart", "#ff375f", "FC au repos", "54", "bpm", "2 de moins que ta moyenne", ["spark", [57, 56, 57, 55, 56, 55, 54]]],
+    ["sommeil", "i-moon", "#7d7aff", "Sommeil", "7 h 32", "", "Profond 1 h 24 · paradoxal 1 h 51", ["phases", [19, 57, 24]]],
+    ["pas", "i-run", "#ff9f0a", "Pas", fr(st.pas), "", "Objectif 10 000", ["jauge", st.pas / 10000]],
+    ["distance", "i-map", "#4a86f7", "Distance", fr(st.km), "km", "Dont 3,1 km en courant", ["bars", [3.2, 0, 6.1, 2.4, 0, 8.3, st.km]]],
+    ["calories", "i-bolt", "#30d158", "Calories actives", "412", "kcal", "Objectif 500 kcal", ["jauge", .82]],
+    ["minutes", "i-chart", "#64d2ff", "Minutes actives", "38", "min", "Objectif 30 min atteint", ["bars", [22, 0, 41, 18, 0, 52, 38]]],
+  ].map(([id, ico, c, l, v, u, s, g]) => `<button class="tile" data-action="analyse" data-m="${id}" aria-label="${l} : ${v} ${u}. Voir l'analyse"><span class="t-h"><svg class="i" style="color:${c}" aria-hidden="true"><use href="#${ico}"/></svg>${l}</span>
+    <b>${v}${u ? `<small> ${u}</small>` : ""}</b>${mini(g, c)}<em>${s}</em></button>`).join("");
 }
 
 /* ---------- Illustrations SVG ---------- */
@@ -707,12 +806,12 @@ let photoTimer = null;
 // Anneaux de forme du jour (valeurs simulées) : [libellé, valeur, unité, % de l'anneau, couleur]
 function rings() {
   return [
-    ["Énergie", "78", "%", 78, "#30d158"],
-    ["Sommeil", "86", "%", 86, "#7d7aff"],
-    ["Activité", String(Math.min(100, Math.round(st.pas / 100))), "%", Math.min(100, st.pas / 100), "#ff9f0a"],
-  ].map(([l, v, u, p, c]) => `<li><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" stroke="${c}" opacity=".18"/>
+    ["energie", "Énergie", "78", "%", 78, "#30d158"],
+    ["sommeil", "Sommeil", "86", "%", 86, "#7d7aff"],
+    ["pas", "Activité", String(Math.min(100, Math.round(st.pas / 100))), "%", Math.min(100, st.pas / 100), "#ff9f0a"],
+  ].map(([id, l, v, u, p, c]) => `<li><button data-action="analyse" data-m="${id}" aria-label="${l} ${v} ${u}. Voir l'analyse"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" stroke="${c}" opacity=".18"/>
     <circle class="arc" cx="40" cy="40" r="33" stroke="${c}" pathLength="100" stroke-dasharray="${p} 100" transform="rotate(-90 40 40)"/></svg>
-    <b>${v}<small>${u}</small></b><span>${l}</span></li>`).join("");
+    <b>${v}<small>${u}</small></b><span>${l}</span></button></li>`).join("");
 }
 function ctaPro() { bind("pro-cta", $('input[name="plan"]:checked').value === "mois" ? "S'abonner pour 3,99 €/mois" : "S'abonner pour 29,99 €/an"); }
 $$('input[name="plan"]').forEach(i => i.addEventListener("change", ctaPro));

@@ -285,11 +285,22 @@
     <small>3,99 €/mois ou 29,99 €/an · l'essentiel reste dans le plan standard</small>
     <span class="pro-go">Découvrir Premium<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span>
   </button>
-  <div class="tile wide trend" data-pro="on">
+  <button class="tile wide trend" data-pro="on" data-action="analyse" data-m="energie" aria-label="Énergie sur 30 jours. Voir l'analyse">
     <span class="t-h"><svg class="i" style="color:var(--blue-txt)" aria-hidden="true"><use href="#i-chart"/></svg>Énergie sur 30 jours<span class="lock-pill">Premium</span></span>
     <svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14 L300 64 L0 64z" fill="#4a86f7" opacity=".14"/><path d="M0 50 L20 46 L40 53 L60 42 L80 45 L100 36 L120 40 L140 33 L160 37 L180 28 L200 31 L220 24 L240 27 L260 18 L280 22 L300 14" fill="none" stroke="#8cb0ff" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
     <em><b class="up">+6 %</b> depuis le mois dernier : tes nuits sont plus régulières.</em>
-  </div>
+  </button>
+</section>
+
+<!-- Analyse d'une métrique : 7 jours en standard ; 30 et 90 jours, explications et analyses avancées en Premium (valeurs simulées) -->
+<section class="scr" id="analyse" aria-labelledby="t-analyse">
+  <header class="top">
+    <button class="icon-btn" data-action="back" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button><span class="spacer"></span>
+    <span class="pro-tag" data-pro="on"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>Premium</span>
+  </header>
+  <div class="a-head"><span class="a-ico" data-a-ico></span><div><p class="a-eyebrow">Analyse</p><h1 id="t-analyse" data-bind="a-nom"></h1></div></div>
+  <div data-analyse></div>
+  <p class="fine">Données de ton bracelet et de l'app Santé, synchronisées il y a 2 min. Ces analyses ne remplacent pas un avis médical.</p>
 </section>
 
 <!-- ============ Itinéraire : de la position jusqu'à la borne choisie ============ -->
@@ -465,7 +476,7 @@
   <div data-pro="on">
     <div class="note"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><p><b>Premium est actif.</b> <span data-bind="pro-plan"></span></p></div>
     <div class="actions">
-      <button class="btn" data-go="accueil">Voir mes analyses</button>
+      <button class="btn" data-action="analyse" data-m="energie">Voir mes analyses</button>
       <button class="link" data-action="pro-manage">Gérer l'abonnement</button>
     </div>
   </div>
