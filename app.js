@@ -574,7 +574,7 @@ const ACTIONS = {
   async parrain() {
     const code = "MOVE-" + (st.prenom || "AMI").normalize("NFD").replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, 6);
     const txt = `Rejoins-moi sur MoveLocal avec mon code ${code} et viens courir dans La Rochelle.`;
-    if (navigator.share && !matchMedia("(min-width:640px)").matches) { try { await navigator.share({ title: "MoveLocal", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    if (navigator.share && !matchMedia("(min-width:640px) and (hover:hover) and (pointer:fine)").matches) { try { await navigator.share({ title: "MoveLocal", text: txt }); return; } catch (e) { if (e.name === "AbortError") return; } }
     iosAlert({ titre: "Ton code de parrainage", msg: `${code} · partage-le : −10 € pour chaque ami qui rejoint MoveLocal.`, boutons: [{ txt: "OK", gras: true }] });
   },
   wallet(t) {

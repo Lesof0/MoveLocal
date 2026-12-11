@@ -16,6 +16,10 @@
   --tabs-h:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Safari iPhone : pas de zoom au double-tap, pas de police gonflée en paysage, pas de sélection ni de menu à l'appui long (comme une app) */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 html,body{height:100%;margin:0}
 body{background:#e7e8e8;color:var(--ink);overflow:hidden;overscroll-behavior:none;
   font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -405,7 +409,7 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 .danger{color:var(--bad)!important}
 .links-row{display:flex;justify-content:center;gap:22px}
 .detail-body .eyebrow{color:var(--blue-txt);margin-bottom:2px}
-@media (max-width:639px){.restart{display:none!important}} /* téléphone : pas de bouton posé sur l'app (« Supprimer mon compte » dans Profil) */
+@media not all and (min-width:640px) and (hover:hover) and (pointer:fine){.restart{display:none!important}} /* téléphone : pas de bouton posé sur l'app (« Supprimer mon compte » dans Profil) */
 
 /* ---------- Itinéraire ---------- */
 .map-full.trajet-map{height:62%}
@@ -439,7 +443,7 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 .p-ico.off{background:var(--surface-2);color:var(--mute)}
 
 /* ---------- Barre d'onglets ---------- */
-.tabs{position:absolute;left:0;right:0;bottom:0;display:none;grid-template-columns:repeat(5,1fr);z-index:800;
+.tabs{position:absolute;left:0;right:0;bottom:0;display:none;grid-template-columns:repeat(5,1fr);z-index:1050;
   background:rgba(14,22,38,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:var(--bottom)}
 .tabs.on{display:grid}
 .tabs button{min-height:var(--tabs-h);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -512,7 +516,7 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 .restart:active{opacity:1}
 .restart-txt{display:none}
 /* Ordinateur : le bouton sort de l'écran du téléphone, dans la zone grise à droite */
-@media (min-width:640px){
+@media (min-width:640px) and (hover:hover) and (pointer:fine){
   .restart{right:auto;left:calc(50% + 196.5px * var(--s,1) + 44px);width:auto;height:44px;padding:0 18px 0 14px;border-radius:999px;
     display:flex;align-items:center;gap:8px;background:#0f1a33;opacity:1;font-size:14px;font-weight:600}
   .restart:hover{background:var(--btn)}
@@ -570,7 +574,7 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 /* ---------- Ordinateur : l'app tourne dans un iPhone (393 × 852 pt, Dynamic Island) ----------
    Sur un vrai téléphone rien de tout ça ne s'affiche : c'est iOS qui dessine la barre d'état. */
 .sb,.island,.home-ind{display:none}
-@media (min-width:640px){
+@media (min-width:640px) and (hover:hover) and (pointer:fine){
   body{background:radial-gradient(ellipse at 50% 35%,#f5f6f8,#d9dce2)}
   #app{--top:54px;--bottom:22px;position:absolute;left:50%;top:50%;width:393px;height:852px;max-width:none;margin:-426px 0 0 -196.5px;
     border-radius:56px;transform:scale(var(--s,1));
@@ -611,7 +615,7 @@ dialog .btn{margin-top:12px}
 [data-theme=light] .pin{border-color:#fff}
 [data-theme=light] .m-bolt{background:#30d158}
 [data-theme=light] .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(15,26,51,.15)}
-@media (min-width:640px){
+@media (min-width:640px) and (hover:hover) and (pointer:fine){
   [data-theme=light] body:not(:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium])) .sb{color:#0f1a33}
   [data-theme=light] body:not(:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium])) .home-ind{background:#0f1a33}
 }
@@ -752,7 +756,7 @@ button.tile:active{transform:scale(.98)}
 [data-theme=light] .s-ico{background:var(--blue-50);color:var(--blue-txt)}
 /* Téléphone : la page ne défile jamais (seul l'écran actif défile), sinon Safari décale tout et cache le haut ;
    la couleur de l'écran va jusque sous la barre d'état et la barre d'outils */
-@media (max-width:639px){
+@media not all and (min-width:640px) and (hover:hover) and (pointer:fine){
   html{background:var(--page,var(--bg));overflow:hidden}
   body{position:fixed;inset:0;background:none}
   html:has(.ios-sheet){background:#000}
