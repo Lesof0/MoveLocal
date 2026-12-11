@@ -1,6 +1,6 @@
 // Cache les fichiers de l'app pour qu'elle s'ouvre même hors connexion.
 // Changer VERSION à chaque mise en ligne pour forcer la mise à jour sur les téléphones.
-const VERSION = "ml-v24";
+const VERSION = "ml-v25";
 const EXT = "ml-ext"; // bibliothèques (cdnjs) et tuiles de carte déjà affichées : disponibles hors connexion
 const FILES = ["./", "index.html", "style.css", "app.js", "routes.js", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "logo-mark.png", "logo-word.png", "bracelet.png", "ob-1.jpg", "ob-2.jpg", "ob-3.jpg", "ob-4.jpg"];
 // cache:"reload" / "no-cache" : GitHub Pages garde les fichiers 10 min dans le cache du navigateur,

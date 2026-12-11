@@ -160,7 +160,7 @@ function show(id) {
   document.body.classList.toggle("onb", !st.ready); // écran Premium = étape 6 tant que l'inscription n'est pas finie // couleur de la barre d'état du faux iPhone
   fermerIos();
   if (id === "position") chargerLeaflet().catch(() => {}); // précharge la vraie carte
-  $('meta[name="theme-color"]').content = ["lancement", "onboarding", "premium"].includes(id) ? "#0b1220" : st.theme === "clair" ? "#f5f7fb" : "#0e1626";
+  teinte(["lancement", "onboarding", "premium"].includes(id) ? "#0b1220" : st.theme === "clair" ? "#f5f7fb" : "#0e1626");
   document.body.classList.toggle("is-pro", !!st.premium); // affiche les blocs data-pro="on" ou "off"
   if (id === "onboarding") photos(); else clearInterval(photoTimer);
   if (RENDER[id]) RENDER[id](scr);
@@ -720,7 +720,7 @@ $("#pc-km").addEventListener("input", e => { st.pc.km = +e.target.value; bind("p
 $("#pc-km").addEventListener("change", () => { st.parcours = null; save(); $("[data-pc-res]").hidden = true; });
 $$("[data-perm]").forEach(i => i.addEventListener("change", () => { st[i.dataset.perm] = i.checked; save(); }));
 const theme = () => { document.documentElement.dataset.theme = st.theme === "clair" ? "light" : "dark"; };
-$("[data-clair]").addEventListener("change", e => { st.theme = e.target.checked ? "clair" : "sombre"; save(); theme(); $('meta[name="theme-color"]').content = st.theme === "clair" ? "#f5f7fb" : "#0e1626"; });
+$("[data-clair]").addEventListener("change", e => { st.theme = e.target.checked ? "clair" : "sombre"; save(); theme(); teinte(st.theme === "clair" ? "#f5f7fb" : "#0e1626"); });
 theme();
 
 // Points du carrousel
@@ -765,6 +765,8 @@ const SANTE = {
   ecrire: [["Pas", "steps", "i-run"], ["Distance (marche et course)", "steps", "i-run"], ["Entraînements", "steps", "i-run"]],
   lire: [["Fréquence cardiaque", "heart", "i-heart"], ["Fréquence cardiaque au repos", "heart", "i-heart"], ["Variabilité de la fréquence cardiaque", "heart", "i-heart"], ["Sommeil", "moon", "i-moon"]],
 };
+// Couleur de la page derrière la barre d'état et la barre d'outils de Safari (theme-color pour les anciens iOS)
+function teinte(c) { $('meta[name="theme-color"]').content = c; document.documentElement.style.setProperty("--page", c); }
 function iosSante() {
   const rows = l => l.map(([t, c, ico]) => `<label class="ios-row"><span class="m-ico m-${c}"><svg class="i"><use href="#${ico}"/></svg></span><span class="grow">${t}</span><input type="checkbox" role="switch"></label>`).join("");
   return ouvrirIos(`<div class="ios-sheet" role="dialog" aria-modal="true" aria-labelledby="ios-st">

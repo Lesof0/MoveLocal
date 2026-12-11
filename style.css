@@ -520,7 +520,7 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 }
 
 /* ---------- Alertes système iOS (simulées, aux mesures d'iOS 17 : alerte 270 pt, coins 14 pt) ---------- */
-.ios-layer{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.45);animation:fade .2s}
+.ios-layer{position:absolute;inset:0;z-index:1100;display:grid;place-items:center;background:rgba(0,0,0,.45);animation:fade .2s}
 .ios-alert{width:270px;max-width:calc(100% - 40px);border-radius:14px;overflow:hidden;text-align:center;color:#fff;
   background:rgba(37,37,40,.94);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);animation:pop .22s cubic-bezier(.3,1.3,.5,1)}
 @keyframes pop{from{opacity:0;transform:scale(1.15)}}
@@ -542,14 +542,14 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
 .ios-btns button.r{color:#ff453a}
 /* Feuille « Accès Santé » */
 .ios-layer:has(.ios-sheet){place-items:end stretch}
-.ios-sheet{height:calc(100% - var(--top) - 12px);display:flex;flex-direction:column;background:#000;color:#fff;border-radius:12px 12px 0 0;
+.ios-sheet{position:absolute;left:0;right:0;bottom:0;top:calc(var(--top) + 12px);display:flex;flex-direction:column;background:#000;color:#fff;border-radius:12px 12px 0 0;
   animation:up .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(100%)}}
 .ios-nav{display:flex;justify-content:space-between;padding:6px 8px 0}
 .ios-nav button{min-height:44px;border:0;background:none;color:#0a84ff;font-size:17px;padding:0 8px}
 .ios-nav button.b{font-weight:600}
 .ios-nav button:disabled{color:rgba(235,235,245,.3);cursor:default}
-.ios-body{flex:1;overflow-y:auto;padding:4px 16px calc(var(--bottom) + 24px);text-align:center}
+.ios-body{flex:1;min-height:0;overflow-y:auto;padding:4px 16px calc(var(--bottom) + 24px);text-align:center}
 .ios-app{display:grid;place-items:center;width:64px;height:64px;margin:6px auto 10px;border-radius:15px;background:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .ios-app svg{width:36px;height:36px;fill:#ff375f;stroke:none}
 .ios-body h2{font-size:28px;font-weight:700;margin-bottom:8px}
@@ -575,14 +575,14 @@ body.is-pro [data-pro=off],body:not(.is-pro) [data-pro=on]{display:none!importan
   #app{--top:54px;--bottom:22px;position:absolute;left:50%;top:50%;width:393px;height:852px;max-width:none;margin:-426px 0 0 -196.5px;
     border-radius:56px;transform:scale(var(--s,1));
     box-shadow:0 0 0 11px #0c0c0e,0 0 0 13px #48484c,0 0 0 15px #1d1d20,0 40px 80px rgba(15,26,51,.35)}
-  .sb{display:flex;position:absolute;top:0;left:0;right:0;height:54px;z-index:40;align-items:center;justify-content:space-between;
+  .sb{display:flex;position:absolute;top:0;left:0;right:0;height:54px;z-index:1200;align-items:center;justify-content:space-between;
     padding:2px 34px 0 52px;color:#fff;pointer-events:none}
   .sb-time{font-size:17px;font-weight:600;letter-spacing:-.01em}
   .sb-ico{display:flex;align-items:center;gap:6px}
   .sb-ico svg{height:12px;width:auto;fill:currentColor}
   .sb-ico svg:last-child{height:13px}
-  .island{display:block;position:absolute;top:11px;left:50%;width:125px;height:37px;margin-left:-62.5px;border-radius:20px;background:#000;z-index:41}
-  .home-ind{display:block;position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#fff;z-index:41;pointer-events:none}
+  .island{display:block;position:absolute;top:11px;left:50%;width:125px;height:37px;margin-left:-62.5px;border-radius:20px;background:#000;z-index:1200}
+  .home-ind{display:block;position:absolute;bottom:8px;left:50%;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#fff;z-index:1200;pointer-events:none}
   body:is([data-scr=lancement],[data-scr=onboarding],[data-scr=detail],[data-scr=premium]) .sb{color:#fff}
   body:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium]) .home-ind{background:#fff}
 }
@@ -750,3 +750,10 @@ button.tile:active{transform:scale(.98)}
 #profil .toggle span{padding-right:8px}
 [data-theme=light] .saison-card .eyebrow,[data-theme=light] .s-eye{color:var(--blue-txt)}
 [data-theme=light] .s-ico{background:var(--blue-50);color:var(--blue-txt)}
+/* Téléphone : la page ne défile jamais (seul l'écran actif défile), sinon Safari décale tout et cache le haut ;
+   la couleur de l'écran va jusque sous la barre d'état et la barre d'outils */
+@media (max-width:639px){
+  html{background:var(--page,var(--bg));overflow:hidden}
+  body{position:fixed;inset:0;background:none}
+  html:has(.ios-sheet){background:#000}
+}
