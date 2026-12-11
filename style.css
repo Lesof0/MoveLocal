@@ -761,3 +761,5 @@ button.tile:active{transform:scale(.98)}
   body{position:fixed;inset:0;background:none}
   html:has(.ios-sheet){background:#000}
 }
+/* Présentation : plus de bouton « Recommencer » à côté du téléphone (le lien du site repart déjà de zéro) */
+.restart{display:none!important}
