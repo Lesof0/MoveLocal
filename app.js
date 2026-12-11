@@ -5,8 +5,8 @@
 "use strict";
 
 /* ---------- Données ----------
-   Bornes : vrais lieux de La Rochelle, coordonnées OpenStreetMap (Nominatim, 10/12/2026).
-   Santé et progression : valeurs simulées. +5 % de ville par borne, 20 bornes = 100 %. */
+   Bornes : vrais lieux de La Rochelle et des communes voisines, coordonnées OpenStreetMap (Nominatim, 10 et 11/12/2026).
+   Santé et progression : valeurs simulées. +2 % de ville par borne, 50 bornes = 100 %. */
 const BORNES = [
   { id: "lanterne",    nom: "Tour de la Lanterne",        tags: ["Monument", "XVe siècle"],          quartier: "Vieux-Port",   n: 1,  ll: [46.15578, -1.15712] },
   { id: "chaine",      nom: "Tour de la Chaîne",          tags: ["Monument", "XIVe siècle"],         quartier: "Vieux-Port",   n: 2,  ll: [46.15581, -1.15419] },
@@ -28,6 +28,37 @@ const BORNES = [
   { id: "gare",        nom: "Gare de La Rochelle",        tags: ["Patrimoine", "Tasdon"],            quartier: "Gare",         n: 18, ll: [46.15274, -1.14565] },
   { id: "port",        nom: "Port des Minimes",           tags: ["Port de plaisance", "Les Minimes"], quartier: "Les Minimes", n: 19, ll: [46.14681, -1.16684] },
   { id: "plage",       nom: "Plage des Minimes",          tags: ["Plage", "Les Minimes"],            quartier: "Les Minimes",  n: 20, ll: [46.14074, -1.17100] },
+  // Agglomération (ajout du 11/12/2026, coordonnées OpenStreetMap via Nominatim)
+  { id: "museum",      nom: "Muséum d'histoire naturelle", tags: ["Musée", "Jardin des Plantes"],     quartier: "Lafond",       n: 21, ll: [46.16481, -1.15114] },
+  { id: "notredame",   nom: "Église Notre-Dame",           tags: ["Édifice religieux", "Lafond"],     quartier: "Lafond",       n: 22, ll: [46.16369, -1.14613] },
+  { id: "dauphine",    nom: "Porte Dauphine",              tags: ["Porte de ville", "Fétilly"],       quartier: "Fétilly",      n: 23, ll: [46.16807, -1.15057] },
+  { id: "esplanade",   nom: "Esplanade des Parcs",         tags: ["Parc", "La Trompette"],            quartier: "La Trompette", n: 24, ll: [46.16517, -1.15674] },
+  { id: "coursive",    nom: "La Coursive",                 tags: ["Scène nationale", "Vieux-Port"],   quartier: "Vieux-Port",   n: 25, ll: [46.15683, -1.15517] },
+  { id: "orbigny",     nom: "Parc d'Orbigny",              tags: ["Parc", "La Genette"],              quartier: "La Genette",   n: 26, ll: [46.15477, -1.17039] },
+  { id: "deflandre",   nom: "Stade Marcel-Deflandre",      tags: ["Stade", "Port-Neuf"],              quartier: "Port-Neuf",    n: 27, ll: [46.15817, -1.17800] },
+  { id: "mireuil",     nom: "Parc de Mireuil",             tags: ["Parc", "Mireuil"],                 quartier: "Mireuil",      n: 28, ll: [46.16819, -1.18071] },
+  { id: "laleu",       nom: "Église Saint-Pierre-de-Laleu", tags: ["Édifice religieux", "Laleu"],     quartier: "Laleu",        n: 29, ll: [46.17033, -1.20251] },
+  { id: "pampin",      nom: "Marais de Pampin",            tags: ["Nature", "Laleu"],                 quartier: "Laleu",        n: 30, ll: [46.18778, -1.19831] },
+  { id: "basesm",      nom: "Base sous-marine",            tags: ["Patrimoine", "La Pallice"],        quartier: "La Pallice",   n: 31, ll: [46.15886, -1.20937] },
+  { id: "chefdebaie",  nom: "Plage de Chef de Baie",       tags: ["Plage", "La Pallice"],             quartier: "La Pallice",   n: 32, ll: [46.14757, -1.21053] },
+  { id: "peche",       nom: "Port de pêche",               tags: ["Port", "Chef de Baie"],            quartier: "La Pallice",   n: 33, ll: [46.14943, -1.22052] },
+  { id: "sole",        nom: "Lac de la Sole",              tags: ["Nature", "Les Minimes"],           quartier: "Les Minimes",  n: 34, ll: [46.14491, -1.15494] },
+  { id: "campus",      nom: "Campus universitaire",        tags: ["Université", "Les Minimes"],       quartier: "Les Minimes",  n: 35, ll: [46.14841, -1.15682] },
+  { id: "medlagord",   nom: "Médiathèque de Lagord",       tags: ["Culture", "Lagord"],               quartier: "Lagord",       n: 36, ll: [46.18217, -1.15710] },
+  { id: "pointe",      nom: "Pointe des Minimes",          tags: ["Point de vue", "Les Minimes"],     quartier: "Les Minimes",  n: 37, ll: [46.13855, -1.17413] },
+  { id: "tasdon",      nom: "Marais de Tasdon",            tags: ["Nature", "Tasdon"],                quartier: "Tasdon",       n: 38, ll: [46.14851, -1.13506] },
+  { id: "magnan",      nom: "Parc Louise Magnan",          tags: ["Parc", "Tasdon"],                  quartier: "Tasdon",       n: 39, ll: [46.14315, -1.13605] },
+  { id: "villeneuve",  nom: "Médiathèque de Villeneuve",   tags: ["Culture", "Villeneuve-les-Salines"], quartier: "Villeneuve", n: 40, ll: [46.15150, -1.12480] },
+  { id: "garnier",     nom: "Stade Marc Garnier",          tags: ["Stade", "Villeneuve-les-Salines"], quartier: "Villeneuve",   n: 41, ll: [46.14939, -1.11813] },
+  { id: "lagord",      nom: "Mairie de Lagord",            tags: ["Centre-bourg", "Lagord"],          quartier: "Lagord",       n: 42, ll: [46.19074, -1.15319] },
+  { id: "benoist",     nom: "Stade du Moulin Benoist",     tags: ["Stade", "Lagord"],                 quartier: "Lagord",       n: 43, ll: [46.19563, -1.15390] },
+  { id: "puilboreau",  nom: "Mairie de Puilboreau",        tags: ["Centre-bourg", "Puilboreau"],      quartier: "Puilboreau",   n: 44, ll: [46.18789, -1.11913] },
+  { id: "perigny",     nom: "Église Saint-Cybard",         tags: ["Édifice religieux", "Périgny"],    quartier: "Périgny",      n: 45, ll: [46.15194, -1.10824] },
+  { id: "aytre",       nom: "Église Saint-Étienne",        tags: ["Édifice religieux", "Aytré"],      quartier: "Aytré",        n: 46, ll: [46.13455, -1.11322] },
+  { id: "jeanmace",    nom: "Parc Jean Macé",              tags: ["Parc", "Aytré"],                   quartier: "Aytré",        n: 47, ll: [46.13392, -1.11004] },
+  { id: "maraisaytre", nom: "Marais salant d'Aytré",       tags: ["Nature", "Aytré"],                 quartier: "Aytré",        n: 48, ll: [46.12799, -1.13091] },
+  { id: "plageaytre",  nom: "Plage d'Aytré",               tags: ["Plage", "Aytré"],                  quartier: "Aytré",        n: 49, ll: [46.11599, -1.12178] },
+  { id: "angoulins",   nom: "Plage de la Platère",         tags: ["Plage", "Angoulins"],              quartier: "Angoulins",    n: 50, ll: [46.10427, -1.13338] },
 ];
 const PARTENAIRES = [ // commerces réels de La Rochelle (lieux OpenStreetMap) ; offres = hypothèses à négocier
   { id: "ernest", nom: "Ernest le Glacier", lieu: "Cours des Dames, Vieux-Port", ll: [46.15657, -1.15453] },
@@ -36,8 +67,8 @@ const PARTENAIRES = [ // commerces réels de La Rochelle (lieux OpenStreetMap) ;
   { id: "paix", nom: "Café de la Paix", lieu: "Rue Chaudrier, centre-ville", ll: [46.16261, -1.15199] },
 ];
 const partenaire_ = id => PARTENAIRES.find(p => p.id === id);
-// Compte de démonstration (« J'ai déjà un compte ») : Manon, 9 bornes validées = 45 %
-const MANON = ["horloge", "hotel", "sauveur", "cathedrale", "marche", "charruyer", "chaine", "nicolas", "aquarium"];
+// Compte de démonstration (« J'ai déjà un compte ») : Manon, 13 bornes validées = 26 % (paliers glace et vélo atteints)
+const MANON = ["horloge", "hotel", "sauveur", "cathedrale", "marche", "charruyer", "chaine", "nicolas", "aquarium", "concurrence", "royale", "coursive", "mediatheque"];
 const nb = ids => ids.filter(id => st.done.includes(id)).length;
 const DEFIS = [ // chaque défi réussi donne un badge (visible dans Profil)
   { nom: "3 bornes cette semaine", info: "Badge Explorateur", fin: "Se termine dimanche", total: 3, fait: () => st.semaine, badge: "Explorateur" },
@@ -56,7 +87,7 @@ const OFFRE = [
   ["Défis exclusifs : inter-quartiers, parcours thématiques", 0],
   ["Analyses avancées : tendances sur 30 jours, variabilité cardiaque", 0],
 ];
-const PAS = 5; // % de ville gagné par borne
+const PAS = 2; // % de ville gagné par borne (50 bornes = 100 %)
 // Paliers de récompense (offres = hypothèses à négocier avec chaque partenaire ; −5 % Intersport à 50 % = décision du groupe)
 const PALIERS = [
   // pro / proCourt : version Premium du même palier (hypothèse, plus généreuse)
@@ -67,12 +98,17 @@ const PALIERS = [
   { pct: 100, p: "intersport", txt: "−15\u00a0% chez Intersport et badge La Rochelle complète", court: "−15\u00a0% Intersport", pro: "−25\u00a0% chez Intersport et badge La Rochelle complète", proCourt: "−25\u00a0% Intersport" },
 ];
 const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", off: false, proches: false, theme: "sombre", metrique: "energie", periode: 30,
+  pc: { type: "boucle", dep: "ici", arr: "ici", km: 8 }, parcours: null,
   pct: 0, km: 5.2, pas: 7500, semaine: 0, done: [], next: "lanterne", last: null, coupons: [] };
 
 /* ---------- État (gardé sur le téléphone) ---------- */
-const KEY = "movelocal-v3"; // v3 : nouvelle structure (coupons, 20 bornes)
+const KEY = "movelocal-v3"; // v3 : nouvelle structure (coupons) ; 50 bornes depuis la v23, le % est recalculé au chargement
 let st = load();
-function load() { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { return { ...DEFAUT }; } }
+function load() {
+  let s; try { s = { ...DEFAUT, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { s = { ...DEFAUT }; }
+  s.pct = Math.min(100, s.done.length * PAS); // passage de 20 à 50 bornes : le % suit le nombre de bornes validées
+  return s;
+}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -204,7 +240,7 @@ const RENDER = {
       <p class="fine center">Valable jusqu'au ${c.fin}. Présente le QR code en caisse.</p>
       <button class="btn wallet" data-action="wallet" data-nom="${c.nom}"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg>Ajouter à Apple Wallet</button>
     </article>`).join("") : `<div class="empty"><svg class="i" aria-hidden="true"><use href="#i-gift"/></svg>
-      <p><b>Prochain cadeau à ${p.pct} %</b><br>Tu en es à ${st.pct} % : encore ${reste} borne${reste > 1 ? "s" : ""} pour : ${gain(p).toLowerCase()}.</p>
+      <p><b>Prochain cadeau à ${p.pct} %</b><br>Tu en es à ${st.pct} % : encore ${reste} borne${reste > 1 ? "s" : ""} pour : ${gain(p)[0].toLowerCase() + gain(p).slice(1)}.</p>
       <button class="btn ghost" data-go="detail">Voir la borne du jour</button></div>`)
       + (passes.length ? `<ul class="list">` : "") + passes.map(c => `<li class="item used"><span class="p-ico off" aria-hidden="true">%</span><span class="grow"><b>${c.txt}</b><small>${c.nom} · utilisé le ${c.utilise}</small></span><span class="done todo">Utilisé</span></li>`).join("") + (passes.length ? "</ul>" : "");
     $$("[data-qr-code]").forEach(e => qrDans(e, e.dataset.qrCode));
@@ -214,6 +250,51 @@ const RENDER = {
       <span class="done${ok ? "" : " todo"}">${ok ? "Débloqué" : `${st.pct}/${x.pct} %`}</span></li>`; }).join("");
     $("[data-list=partenaires]").innerHTML = PARTENAIRES.map(x => `<li class="item"><span class="p-ico" aria-hidden="true">%</span>
       <span class="grow"><b>${x.nom}</b><small>${offres(x)} · ${x.lieu}</small></span></li>`).join("");
+  },
+
+  parcours() {
+    const c = st.pc, boucle = c.type === "boucle";
+    $$("[data-type]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.type === c.type)));
+    const opts = v => `<option value="ici"${v === "ici" ? " selected" : ""}>Ma position</option>` + [...new Set(BORNES.map(b => b.quartier))].map(q =>
+      `<optgroup label="${q}">${BORNES.filter(b => b.quartier === q).map(b => `<option value="${b.id}"${b.id === v ? " selected" : ""}>${b.nom}${st.done.includes(b.id) ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("");
+    $("#pc-dep").innerHTML = opts(c.dep); $("#pc-arr").innerHTML = opts(c.arr);
+    $("[data-pc-arr]").hidden = boucle;
+    bind("pc-dep-l", boucle ? "Départ et arrivée" : "Départ");
+    $("#pc-km").value = c.km; bind("pc-km", `${c.km} km`);
+    const p = st.parcours, res = $("[data-pc-res]");
+    res.hidden = !p;
+    if (!p) return;
+    if (p.erreur) { res.innerHTML = `<p class="pc-err" role="alert">${p.erreur}</p>`; return; }
+    const nouvelles = p.ids.filter((id, i) => id !== "ici" && !st.done.includes(id) && p.ids.indexOf(id) === i);
+    const nom = id => id === "ici" ? "Ma position" : borne(id).nom;
+    res.innerHTML = `<div class="map-big lmap" data-lmap="parcours" role="img" aria-label="Carte du parcours"></div>
+      <dl class="stats"><div><dd>${fr(Math.round(p.m / 100) / 10)} km</dd><dt>objectif ${p.km} km</dt></div>
+      <div><dd>${nouvelles.length}</dd><dt>borne${nouvelles.length > 1 ? "s" : ""} nouvelle${nouvelles.length > 1 ? "s" : ""}</dt></div>
+      <div><dd>${duree(p.m)}</dd><dt>en courant</dt></div></dl>
+      <p class="sub">+${nouvelles.length * PAS} % de La Rochelle explorée si tu valides toutes les bornes.</p>
+      <ol class="list pc-list" aria-label="Étapes du parcours">${p.ids.map((id, i) => {
+        const fin = i === p.ids.length - 1, deb = i === 0, neuf = nouvelles.includes(id) && p.ids.indexOf(id) === i;
+        const d = deb ? "Départ" : metres(MATRICE.m[MI(p.ids[i - 1])][MI(id)]);
+        return `<li class="item"><span class="pin-ico${neuf ? "" : " pc-pass"}" aria-hidden="true">${deb ? "D" : fin ? "A" : i}</span>
+        <span class="grow"><b>${nom(id)}</b><small>${deb ? "Départ" : `${fin ? "Arrivée · " : ""}+${d}`}${id !== "ici" ? " · " + borne(id).quartier : ""}</small></span>
+        ${neuf ? '<span class="done">Nouvelle</span>' : id !== "ici" && st.done.includes(id) ? '<span class="done todo">Validée</span>' : ""}</li>`; }).join("")}</ol>
+      <button class="btn" data-action="pc-go">Démarrer le parcours</button>
+      <p class="fine">Distances à pied réelles (OpenStreetMap). L'ordre des bornes est calculé pour en valider le plus possible dans ta distance.</p>`;
+    const el = $("[data-lmap=parcours]"), ll = p.ids.map(id => id === "ici" ? ICI : borne(id).ll);
+    carteReelle(el, async (g, m) => {
+      zones(g);
+      const ligne = L.polyline(ll, { color: "#4a86f7", weight: 4, dashArray: "2 8", lineCap: "round", interactive: false }).addTo(g); // en attendant le tracé par les rues
+      if (p.ids.includes("ici")) moi(g);
+      p.ids.forEach((id, i) => { if (id !== "ici" && p.ids.indexOf(id) === i) numero(g, borne(id), i ? (i === p.ids.length - 1 ? "A" : i) : "D", st.done.includes(id)); });
+      m.fitBounds(L.latLngBounds(ll).pad(.12));
+      try {
+        const pts = await tracer(p.ids);
+        if (!el.isConnected || st.parcours !== p) return;
+        g.removeLayer(ligne);
+        L.polyline(pts, { color: "#0e1626", weight: 8, opacity: .6, lineJoin: "round", interactive: false }).addTo(g).bringToBack();
+        L.polyline(pts, { color: "#4a86f7", weight: 4, lineJoin: "round", lineCap: "round", interactive: false }).addTo(g);
+      } catch (e) {} // hors connexion : on garde le trait pointillé entre les bornes
+    }, { interactive: true });
   },
 
   trajet() {
@@ -335,7 +416,7 @@ function setPair(state) {
 
 const ACTIONS = {
   start,
-  async login() { // « J'ai déjà un compte » : connexion Apple simulée, compte de Manon (45 %)
+  async login() { // « J'ai déjà un compte » : connexion Apple simulée, compte de Manon (26 %)
     const c = await iosAlert({
       titre: "Se connecter avec Apple",
       msg: "Utiliser ton identifiant Apple pour te connecter à MoveLocal ?",
@@ -446,6 +527,18 @@ const ACTIONS = {
     go("trajet");
   },
   analyse(t) { st.metrique = t.dataset.m; save(); go("analyse"); },
+  "pc-type"(t) { st.pc.type = t.dataset.type; st.parcours = null; save(); RENDER.parcours(); },
+  "pc-creer"() {
+    const { type, dep, km } = st.pc, arr = type === "boucle" ? dep : st.pc.arr;
+    const r = creerParcours(dep, arr, km * 1000);
+    st.parcours = r.ids ? { ids: r.ids, m: r.m, km, type } : { erreur: r.erreur };
+    save(); RENDER.parcours();
+    $("[data-pc-res]").scrollIntoView({ behavior: "smooth", block: "start" });
+  },
+  "pc-go"() { // départ = ta position : direction la 1re borne ; sinon on te guide d'abord jusqu'à la borne de départ
+    const p = st.parcours, b = p.ids[0] === "ici" ? suiteParcours() : borne(p.ids[0]);
+    st.next = (b || prochaine()).id; save(); go("trajet");
+  },
   periode(t) { const p = +t.dataset.p; if (p > 7 && !st.premium) return go("premium"); st.periode = p; save(); RENDER.analyse(); },
   mode(t) { st.mode = t.dataset.mode; save(); RENDER.trajet(); },
   back() { if (prevId) history.back(); else go("accueil"); },
@@ -467,7 +560,7 @@ const ACTIONS = {
       const gagnes = neuf ? PALIERS.filter(x => avant < x.pct && st.pct >= x.pct) : [];
       gagnes.forEach(x => st.coupons.unshift(coupon(x)));
       const reward = gagnes.length > 0;
-      st.next = prochaine().id;
+      st.next = (suiteParcours() || prochaine()).id;
       st.last = { id: b, reward, neuf }; save();
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
       go("confirmation");
@@ -526,6 +619,10 @@ document.addEventListener("click", e => {
 // Étape 1 : prénom + niveau obligatoires
 $("#prenom").addEventListener("input", e => { st.prenom = e.target.value.trim(); save(); RENDER.bienvenue(); });
 $$("[data-niveau]").forEach(c => c.addEventListener("click", () => { st.niveau = c.dataset.niveau; save(); RENDER.bienvenue(); }));
+$("#pc-dep").addEventListener("change", e => { st.pc.dep = e.target.value; if (st.pc.type === "boucle") st.pc.arr = st.pc.dep; st.parcours = null; save(); RENDER.parcours(); });
+$("#pc-arr").addEventListener("change", e => { st.pc.arr = e.target.value; st.parcours = null; save(); RENDER.parcours(); });
+$("#pc-km").addEventListener("input", e => { st.pc.km = +e.target.value; bind("pc-km", `${st.pc.km} km`); });
+$("#pc-km").addEventListener("change", () => { st.parcours = null; save(); $("[data-pc-res]").hidden = true; });
 $$("[data-perm]").forEach(i => i.addEventListener("change", () => { st[i.dataset.perm] = i.checked; save(); }));
 const theme = () => { document.documentElement.dataset.theme = st.theme === "clair" ? "light" : "dark"; };
 $("[data-clair]").addEventListener("change", e => { st.theme = e.target.checked ? "clair" : "sombre"; save(); theme(); $('meta[name="theme-color"]').content = st.theme === "clair" ? "#f5f7fb" : "#0e1626"; });
@@ -635,6 +732,69 @@ const plusProche = () => BORNES.filter(b => !st.done.includes(b.id)).sort((a, c)
 const trajet = b => st.geo ? `${dist(b)} · ${minutes(b, 6)} min en courant` : `${b.quartier} · position désactivée`;
 const plan = b => st.niveau === "debut" ? `Boucle découverte de ${fr(Math.round(route(b) * 20) / 10)} km aller-retour` : "À glisser dans ta sortie longue";
 
+/* ---------- Créateur de parcours ----------
+   Problème : passer par le plus de bornes non validées possible sans dépasser la distance voulue.
+   Méthode : insertion la moins coûteuse (on ajoute la borne qui rallonge le moins le parcours, tant que ça rentre),
+   puis 2-opt (on décroise le tracé) après chaque ajout pour regagner de la marge. Distances : MATRICE (routes.js). */
+const MI = id => MATRICE.ids.indexOf(id);
+function creerParcours(dep, arr, budget) {
+  const D = MATRICE.m, s = MI(dep), e = MI(arr), max = budget * 1.03; // 3 % de tolérance
+  const long = t => t.slice(1).reduce((x, n, i) => x + D[t[i]][n], 0);
+  if (D[s][e] > max) return { erreur: `Ces deux points sont à ${metres(D[s][e])} à pied : augmente la distance ou rapproche l'arrivée.` };
+  const t = [s, e], libres = new Set(MATRICE.ids.map((id, i) => i).filter(i => i && i !== s && i !== e && !st.done.includes(MATRICE.ids[i])));
+  if (!libres.size) return { erreur: "Tu as déjà validé toutes les bornes. Bravo !" };
+  let lg = long(t);
+  for (;;) {
+    let best = null;
+    for (const c of libres) for (let k = 0; k < t.length - 1; k++) {
+      const d = D[t[k]][c] + D[c][t[k + 1]] - D[t[k]][t[k + 1]];
+      if (lg + d <= max && (!best || d < best.d)) best = { c, k, d };
+    }
+    if (!best) break;
+    t.splice(best.k + 1, 0, best.c); libres.delete(best.c);
+    for (let mieux = true; mieux;) { // 2-opt
+      mieux = false;
+      for (let i = 1; i < t.length - 2; i++) for (let j = i + 1; j < t.length - 1; j++) {
+        const u = [...t.slice(0, i), ...t.slice(i, j + 1).reverse(), ...t.slice(j + 1)];
+        if (long(u) < long(t) - 1) { t.splice(0, t.length, ...u); mieux = true; }
+      }
+    }
+    lg = long(t);
+  }
+  if (t.length === 2) return { erreur: `Aucune borne nouvelle ne rentre dans ${metres(budget)} : augmente un peu la distance.` };
+  return { ids: t.map(i => MATRICE.ids[i]), m: lg };
+}
+const duree = m => { const n = Math.round(m / 1000 * 6); return n < 60 ? `${n} min` : hm(n); }; // allure course : 6 min/km
+const suiteParcours = () => st.parcours && st.parcours.ids ? st.parcours.ids.filter(id => id !== "ici" && !st.done.includes(id)).map(borne)[0] : null;
+// Tracé par les rues : Valhalla (serveur public OpenStreetMap, profil piéton sans passeur), 10 points max par demande
+const traces = {};
+async function tracer(ids) {
+  const cle = ids.join(">");
+  if (traces[cle]) return traces[cle];
+  const ll = ids.map(id => id === "ici" ? ICI : borne(id).ll), pts = [];
+  for (let k = 0; k < ll.length - 1; k += 9) {
+    const q = { locations: ll.slice(k, k + 10).map(([lat, lon]) => ({ lat, lon })), costing: "pedestrian",
+      costing_options: { pedestrian: { use_ferry: 0 } }, directions_type: "none" };
+    const r = await fetch("https://valhalla1.openstreetmap.de/route?json=" + encodeURIComponent(JSON.stringify(q)));
+    if (!r.ok) throw new Error(r.status);
+    (await r.json()).trip.legs.forEach(l => pts.push(...poly6(l.shape)));
+  }
+  return traces[cle] = pts;
+}
+function poly6(s) { // décode une polyligne encodée (précision 6 chiffres)
+  const pts = []; let i = 0, la = 0, lo = 0;
+  while (i < s.length) {
+    for (const k of [0, 1]) {
+      let r = 0, sh = 0, b;
+      do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      const v = r & 1 ? ~(r >> 1) : r >> 1;
+      if (k) lo += v; else la += v;
+    }
+    pts.push([la / 1e6, lo / 1e6]);
+  }
+  return pts;
+}
+
 /* ---------- Cartes de l'app (Leaflet + OpenStreetMap, thème sombre) ---------- */
 let filtre = "tout";
 async function carteReelle(el, dessin, { interactive = false } = {}) {
@@ -672,6 +832,8 @@ function epingle(g, b, { jour = false, clic = false } = {}) {
       html: `<span class="pin${ok ? " ok" : ""}${jour ? " jour" : ""}">${ok ? '<svg class="i"><use href="#i-check"/></svg>' : ""}</span>` }) }).addTo(g);
   if (clic) mk.on("click", () => { st.next = b.id; save(); go("detail"); });
 }
+const numero = (g, b, n, ok) => L.marker(b.ll, { title: b.nom, alt: b.nom, keyboard: false, // n = place dans le parcours ; vert = déjà validée
+  icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: `<span class="pin-n${ok ? " ok" : ""}">${n}</span>` }) }).addTo(g);
 const partenaire = (g, p) => L.marker(p.ll, { zIndexOffset: 500, interactive: false, title: p.nom,
   icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: '<span class="pin part">%</span>' }) }).addTo(g);
 

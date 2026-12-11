@@ -44,6 +44,7 @@
   <symbol id="i-uturn" viewBox="0 0 24 24"><path d="M8 21V9a4 4 0 0 1 8 0v5M12 11l4 4 4-4"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8C10.5 5 6 4 6 6.5S10 8 12 8zm0 0c1.5-3 6-4 6-1.5S14 8 12 8z"/></symbol>
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.8"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
 </svg>
 
@@ -82,7 +83,7 @@
     </div>
     <div class="slide" role="group" aria-label="3 sur 3">
       <h2>Colorie la ville, gagne des avantages</h2>
-      <p class="lead">Chaque borne fait monter ton pourcentage de ville. Dès 3 bornes, une glace offerte ; à 50 %, −5 % chez Intersport.</p>
+      <p class="lead">Chaque borne fait monter ton pourcentage de ville. Dès 8 bornes, une glace offerte ; à 50 %, −5 % chez Intersport.</p>
     </div>
   </div>
   <div class="pager" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
@@ -230,7 +231,7 @@
   <h1 id="t-notifs">Ne rate aucune borne</h1>
   <p class="sub">On te prévient seulement quand ça vaut le coup. Deux ou trois fois par semaine, pas plus.</p>
   <div class="notif-demo" aria-label="Exemples de notifications">
-    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>maintenant</small><em>Borne du jour : le Musée Maritime t'attend à 1,5 km (+5 % de ville).</em></span></div>
+    <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>maintenant</small><em>Borne du jour : le Musée Maritime t'attend à 1,5 km (+2 % de ville).</em></span></div>
     <div class="notif"><img src="icon-192.png" alt="" width="38" height="38"><span><b>MoveLocal</b><small>hier</small><em>Plus qu'une borne avant ton −5 % chez Intersport.</em></span></div>
   </div>
   <div class="actions">
@@ -265,6 +266,11 @@
       <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
     </button>
   </div>
+  <button class="pc-cta" data-go="parcours">
+    <span class="pc-ico" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>
+    <span class="grow"><b>Créer un parcours</b><small>Boucle ou aller simple : un maximum de bornes nouvelles dans ta distance</small></span>
+    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+  </button>
 
   <div class="h-row"><h2 class="h2">Ta santé</h2><span class="sync" data-if-sante="true"><i class="dot-ok"></i>Synchronisé il y a 2 min</span></div>
   <div data-if-sante="true">
@@ -301,6 +307,29 @@
   <div class="a-head"><span class="a-ico" data-a-ico></span><div><p class="a-eyebrow">Analyse</p><h1 id="t-analyse" data-bind="a-nom"></h1></div></div>
   <div data-analyse></div>
   <p class="fine">Données de ton bracelet et de l'app Santé, synchronisées il y a 2 min. Ces analyses ne remplacent pas un avis médical.</p>
+</section>
+
+<!-- Créateur de parcours : boucle ou aller simple, distance voulue, un maximum de bornes pas encore validées -->
+<section class="scr" id="parcours" aria-labelledby="t-parcours">
+  <header class="top">
+    <button class="icon-btn" data-action="back" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button><span class="spacer"></span>
+  </header>
+  <h1 id="t-parcours">Créer un parcours</h1>
+  <p class="sub">Choisis où tu pars et combien de kilomètres tu veux faire : MoveLocal trace le parcours qui passe par le plus de bornes que tu n'as pas encore validées.</p>
+  <div class="pc-form">
+    <div class="seg" role="group" aria-label="Type de parcours">
+      <button data-action="pc-type" data-type="boucle" aria-pressed="true">Boucle</button>
+      <button data-action="pc-type" data-type="trajet" aria-pressed="false">Aller simple</button>
+    </div>
+    <label for="pc-dep" data-bind="pc-dep-l">Départ et arrivée</label>
+    <select id="pc-dep"></select>
+    <div data-pc-arr hidden><label for="pc-arr">Arrivée</label><select id="pc-arr"></select></div>
+    <label for="pc-km" class="pc-km-l"><span>Distance voulue</span><output for="pc-km" data-bind="pc-km">8 km</output></label>
+    <input id="pc-km" type="range" min="2" max="30" step="1" value="8">
+    <span class="pc-bornes" aria-hidden="true"><span>2 km</span><span>30 km</span></span>
+    <button class="btn" data-action="pc-creer">Créer mon parcours</button>
+  </div>
+  <div class="pc-res" data-pc-res aria-live="polite" hidden></div>
 </section>
 
 <!-- ============ Itinéraire : de la position jusqu'à la borne choisie ============ -->
@@ -386,6 +415,11 @@
 <section class="scr has-tabs" id="carte" aria-labelledby="t-carte">
   <h1 id="t-carte">Carte</h1>
   <p class="sub" data-bind="carte-sum"></p>
+  <button class="pc-cta" data-go="parcours">
+    <span class="pc-ico" aria-hidden="true"><svg class="i"><use href="#i-route"/></svg></span>
+    <span class="grow"><b>Créer un parcours</b><small>Boucle ou aller simple : un maximum de bornes nouvelles dans ta distance</small></span>
+    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>
+  </button>
   <div class="map-big lmap" data-lmap="carte" role="region" aria-label="Carte des bornes et des partenaires"></div>
   <div class="filters" role="group" aria-label="Filtrer les lieux">
     <button class="chip-f" data-action="filtre" data-filtre="tout" aria-pressed="true">Tout</button>
