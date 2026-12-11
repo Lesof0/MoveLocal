@@ -698,3 +698,55 @@ button.tile:active{transform:scale(.98)}
 .pin-n{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2f6fe8;color:#fff;font-weight:800;font-size:12px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .pin-n.ok{background:#30d158}
 .pin-n .i{width:14px;height:14px}
+
+/* ---------- v24 : saisons, maîtrise, Légendes, borne mystère ---------- */
+.saison-card{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:14px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);text-align:left}
+.saison-card .grow{flex:1;min-width:0;display:grid;gap:4px}
+.saison-card .eyebrow{font-size:11px}
+.saison-card b{font-size:15px}
+.saison-card small{color:var(--mute);font-size:13px}
+.saison-card .chev{color:var(--mute)}
+.s-ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgba(140,176,255,.18);color:#9db8f5}
+.s-ico .i{width:22px;height:22px}
+.s-eye{margin-top:6px}
+.s-jauge{margin-top:16px;display:grid;gap:10px}
+.s-big{font-size:15px;color:var(--mute)}
+.s-big b{font-size:32px;font-weight:800;color:var(--ink);margin-right:2px}
+.s-paliers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.s-paliers span{display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--surface-2);opacity:.55;font-size:13px}
+.s-paliers span.ok{opacity:1}
+.s-paliers small{color:var(--mute);font-size:12px}
+.s-rec{margin-top:12px}
+.s-regles{display:grid;gap:8px;padding-left:18px;color:var(--mute);font-size:14px;line-height:1.4}
+.medal{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface-2);color:var(--mute)}
+.medal .i{width:20px;height:20px}
+.medal.or{background:rgba(245,197,66,.18);color:#f5c542}
+.medal.argent{background:rgba(192,199,212,.2);color:#c0c7d4}
+.medal.bronze{background:rgba(205,138,79,.2);color:#d9945a}
+[data-theme=light] .medal.or{color:#b8860b}[data-theme=light] .medal.argent{color:#7c8596}[data-theme=light] .medal.bronze{color:#a8602a}
+.maitrise{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px;border-radius:var(--r);background:var(--surface)}
+.maitrise .grow{flex:1;display:grid;gap:4px}
+.maitrise small{color:var(--mute);font-size:13px}
+.legendes p:not(.fine){margin-top:0;color:var(--ink)}
+.legendes ol{list-style:none;display:grid;gap:2px;margin-top:10px}
+.legendes li{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;font-size:14px}
+.legendes li .grow{flex:1}
+.legendes li.moi{background:var(--blue-50);color:var(--blue-txt);font-weight:700}
+.legendes .rang{width:22px;color:var(--mute);font-weight:800;text-align:center}
+.legendes .leg{margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(245,197,66,.2);color:#f5c542;font-size:11px;font-weight:800}
+[data-theme=light] .legendes .leg{color:#8a6508}
+.note-btn{width:100%;border:0;text-align:left}
+.m-ind.off{opacity:.6}
+.m-ind h2{gap:10px}
+.m-num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue-50);color:var(--blue-txt);font-size:12px;font-weight:800}
+.m-txt{color:var(--ink)!important;font-size:16px!important}
+.m-lock{display:flex;align-items:center;gap:8px}
+.m-lock .i{width:16px;height:16px}
+.m-map{height:170px;margin-top:10px;border-radius:12px;overflow:hidden}
+.m-map.flou .leaflet-tile-pane{filter:invert(1) hue-rotate(185deg) brightness(.92) contrast(.88) saturate(.55) blur(7px)}
+[data-theme=light] .m-map.flou .leaflet-tile-pane{filter:blur(7px)}
+.m-fin{margin-top:18px;display:grid;gap:10px}
+.row-btn.plain .i{color:var(--blue-txt)}
+#profil .toggle span{padding-right:8px}
+[data-theme=light] .saison-card .eyebrow,[data-theme=light] .s-eye{color:var(--blue-txt)}
+[data-theme=light] .s-ico{background:var(--blue-50);color:var(--blue-txt)}

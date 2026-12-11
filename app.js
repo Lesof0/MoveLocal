@@ -97,16 +97,32 @@ const PALIERS = [
   { pct: 75, p: "paix", txt: "Un petit-déjeuner offert au Café de la Paix", court: "Petit-déj offert", pro: "Un petit-déjeuner pour deux au Café de la Paix", proCourt: "Petit-déj pour deux" },
   { pct: 100, p: "intersport", txt: "−15\u00a0% chez Intersport et badge La Rochelle complète", court: "−15\u00a0% Intersport", pro: "−25\u00a0% chez Intersport et badge La Rochelle complète", proCourt: "−25\u00a0% Intersport" },
 ];
+/* ---------- Rétention après 100 % (onglet T4 du Doc) ----------
+   Carte permanente (BORNES, le % ne se perd jamais) + carte de saison (3 mois, 10 bornes, objectif 8).
+   Offres de saison et de la borne mystère = hypothèses à négocier avec les partenaires. */
+const SAISON = { id: "hiver-2026", nom: "Hiver 2026-2027", court: "Saison d'hiver", theme: "Centre-ville", debut: "2026-12-01", fin: "2027-02-28", finTxt: "28 février",
+  bornes: ["hotel", "sauveur", "cathedrale", "nouveau", "marche", "horloge", "royale", "dauphine", "museum", "notredame"], objectif: 8,
+  recompense: { p: "paix", txt: "Un chocolat chaud offert au Café de la Paix", pro: "Un chocolat chaud et une viennoiserie offerts au Café de la Paix" } };
+// Borne NFC nomade cachée chez un partenaire pour la saison ; zone = centre du cercle de 200 m, décalé exprès de la borne
+const MYSTERE = { quartier: "Vieux-Port", enigme: "Son nom est un prénom, et c'est chez lui que tu gagnes ta glace au palier 15 %.",
+  ll: [46.15657, -1.15453], zone: [46.15700, -1.15380], deja: 11, // 11 personnes l'ont déjà trouvée (simulé)
+  recompense: { p: "ernest", txt: "Une boule de glace offerte", pro: "Deux boules de glace offertes" } };
+// Maîtrise d'une borne : passages comptés sur des jours différents
+const NIVEAUX = [{ n: 10, nom: "Or", c: "or", le: "l'or" }, { n: 3, nom: "Argent", c: "argent", le: "l'argent" }, { n: 1, nom: "Bronze", c: "bronze", le: "le bronze" }];
 const DEFAUT = { prenom: "", niveau: "", ready: false, paired: false, sante: false, geo: false, notifs: false, premium: false, plan: "an", off: false, proches: false, theme: "sombre", metrique: "energie", periode: 30,
   pc: { type: "boucle", dep: "ici", arr: "ici", km: 8 }, parcours: null,
+  valid: {}, vjour: {}, saison: { id: SAISON.id, valid: {} }, carnet: [], mystere: { trouvee: false }, inscrit: null, classement: true,
   pct: 0, km: 5.2, pas: 7500, semaine: 0, done: [], next: "lanterne", last: null, coupons: [] };
 
 /* ---------- État (gardé sur le téléphone) ---------- */
 const KEY = "movelocal-v3"; // v3 : nouvelle structure (coupons) ; 50 bornes depuis la v23, le % est recalculé au chargement
+const neuf = () => structuredClone(DEFAUT); // copie profonde : rien de partagé entre deux comptes
 let st = load();
 function load() {
-  let s; try { s = { ...DEFAUT, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { s = { ...DEFAUT }; }
+  let s; try { s = { ...neuf(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { s = neuf(); }
   s.pct = Math.min(100, s.done.length * PAS); // passage de 20 à 50 bornes : le % suit le nombre de bornes validées
+  s.done.forEach(id => { if (!s.valid[id]) s.valid[id] = 1; }); // comptes d'avant la maîtrise : 1 passage par borne
+  if (s.saison.id !== SAISON.id) s.saison = { id: SAISON.id, valid: {} }; // nouvelle saison (l'ancienne irait dans le carnet)
   return s;
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
@@ -178,6 +194,7 @@ const RENDER = {
     bind("h-reward", gainCourt(p));
     width("h-palier", st.pct / p.pct * 100);
     bind("next-nom", b.nom); bind("next-dist", trajet(b)); bind("next-plan", plan(b));
+    $("#accueil [data-saison-card]").innerHTML = saisonCarte();
     carteReelle($("[data-lmap=accueil]"), (g, m) => {
       zones(g);
       BORNES.forEach(x => epingle(g, x, { jour: x.id === b.id }));
@@ -198,6 +215,15 @@ const RENDER = {
     bind("palier-txt", `Palier ${p.pct} % : ${gain(p)}`);
     bind("palier-reste", st.pct >= 100 ? "Ville complète !" : reste === 1 ? "Plus qu'une borne !" : `Encore ${reste} bornes`);
     width("palier", st.pct / p.pct * 100);
+    const v = st.valid[b.id] || 0, mv = maitrise(b.id), pn = prochainNiveau(b.id);
+    $("[data-maitrise]").innerHTML = `${medaille(mv && mv.c)}<span class="grow"><b>${mv ? "Maîtrise " + mv.nom.toLowerCase() : "Pas encore validée"}</b>
+      <small>${v} passage${v > 1 ? "s" : ""}${pn ? ` · encore ${pn.reste} pour ${pn.le}` : " · niveau maximum"}</small>
+      <span class="bar" aria-hidden="true"><i style="width:${pn ? v / pn.n * 100 : 100}%"></i></span></span>`;
+    const top = legendes(b.id), rang = top.findIndex(x => x[2]), ligne = (x, i) => `<li${x[2] ? ' class="moi"' : ""}><span class="rang">${i + 1}</span>
+      <span class="grow">${x[2] ? "Toi" : x[0]}${i === 0 ? ' <span class="leg">Légende</span>' : ""}</span><span>${x[1]} passage${x[1] > 1 ? "s" : ""}</span></li>`;
+    $("[data-legendes]").innerHTML = top.slice(0, 10).map(ligne).join("") + (rang >= 10 ? ligne(top[rang], rang) : "");
+    bind("d-leg", !st.classement ? "Tu n'apparais pas dans les classements (réglage dans Profil)." : rang < 0 ? "Valide la borne pour entrer au classement."
+      : rang === 0 ? "Tu es la Légende de cette borne : reviens pour garder ton titre." : `Tu es ${rang + 1}e : encore ${top[0][1] - top[rang][1] + 1} passages pour devenir la Légende.`);
     carteReelle($("[data-lmap=detail]"), (g, m) => {
       zones(g); epingle(g, b, { jour: true });
       if (st.geo) { trace(g, b); moi(g); m.fitBounds(L.latLngBounds([ICI, b.ll]).pad(.25), { paddingTopLeft: [0, 50] }); }
@@ -220,7 +246,13 @@ const RENDER = {
 
   confirmation() {
     const l = st.last || { id: st.next, reward: false, neuf: false };
-    bind("c-sub", l.neuf === false ? `${borne(l.id).nom} · déjà validée, ta progression ne change pas` : `${borne(l.id).nom} · +${PAS} % de ville`);
+    bind("c-sub", l.neuf === false ? `${borne(l.id).nom} · déjà validée : +1 passage pour la maîtrise` : `${borne(l.id).nom} · +${PAS} % de ville`);
+    const n = l.n || st.valid[l.id] || 1, mv = maitrise(l.id), pn = prochainNiveau(l.id), s = (k, m) => `${k} ${m}${k > 1 ? "s" : ""}`;
+    const lignes = [["run", "Passage vérifié en courant : cœur et vitesse cohérents avec un effort à pied."],
+      ["medal", l.niveau ? `Nouveau niveau de maîtrise : ${l.niveau} (${s(n, "passage")}).` : `Maîtrise ${mv ? mv.nom.toLowerCase() : ""} · ${s(n, "passage")}${pn ? ` · encore ${pn.reste} pour ${pn.le}` : ""}.`]];
+    if (l.saison) lignes.push(["snow", `${SAISON.court} : ${Math.min(saisonFaites(), saisonObjectif())}/${saisonObjectif()} bornes de saison.`]);
+    $("[data-conf-plus]").innerHTML = lignes.map(([i, t]) => `<p class="note"><svg class="i" aria-hidden="true"><use href="#i-${i}"/></svg><span>${t}</span></p>`).join("")
+      + (l.indice ? `<button class="note note-btn" data-go="mystere"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span><b>Défi réussi : nouvel indice !</b> La borne mystère se rapproche. Voir l'indice</span></button>` : "");
     bind("c-pct", `${st.pct} % de La Rochelle explorée`);
     width("pct", st.pct);
     const c = st.coupons[0], rec = !!(l.reward && c);
@@ -250,6 +282,45 @@ const RENDER = {
       <span class="done${ok ? "" : " todo"}">${ok ? "Débloqué" : `${st.pct}/${x.pct} %`}</span></li>`; }).join("");
     $("[data-list=partenaires]").innerHTML = PARTENAIRES.map(x => `<li class="item"><span class="p-ico" aria-hidden="true">%</span>
       <span class="grow"><b>${x.nom}</b><small>${offres(x)} · ${x.lieu}</small></span></li>`).join("");
+  },
+
+  saison() {
+    const f = Math.min(saisonFaites(), saisonObjectif()), o = saisonObjectif(), p = saisonPct();
+    bind("s-nom", SAISON.nom);
+    bind("s-sub", `Thème ${SAISON.theme.toLowerCase()} · jusqu'au ${SAISON.finTxt} · fin dans ${finDans()} jours`);
+    $("[data-s-jauge]").innerHTML = `<p class="s-big"><b>${f}</b>/${o} bornes de saison</p><span class="bar big" aria-hidden="true"><i style="width:${p}%"></i></span>
+      <div class="s-paliers">${[["bronze", 30], ["argent", 60], ["or", 100]].map(([n, s]) => `<span class="${p >= s ? "ok" : ""}">${medaille(n)}<b>${n[0].toUpperCase() + n.slice(1)}</b><small>${s} %</small></span>`).join("")}</div>`;
+    bind("s-rec", gain(SAISON.recompense)); bind("s-rec-p", `${partenaire_(SAISON.recompense.p).nom} · à ${o} bornes de saison`);
+    $("[data-s-bornes]").innerHTML = SAISON.bornes.map(id => { const b = borne(id), ok = st.saison.valid[id]; return `<li><button data-borne="${id}">
+      <span class="pin-ico${ok ? " ok" : ""}" aria-hidden="true">${b.n}</span><span class="grow"><b>${b.nom}</b><small>${b.quartier}${st.geo ? " · " + dist(b) : ""}</small></span>
+      ${ok ? '<span class="done">Validée cette saison</span>' : '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>'}</button></li>`; }).join("");
+    const i = indices();
+    $("[data-s-myst]").innerHTML = `<span class="pc-ico" aria-hidden="true"><svg class="i"><use href="#i-search"/></svg></span><span class="grow"><b>Borne mystère d'hiver</b>
+      <small>${st.mystere.trouvee ? `Trouvée : tu es ${st.mystere.rang}e` : `${i} indice${i > 1 ? "s" : ""} sur 4 · chaque défi réussi en débloque un`}</small></span><svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>`;
+    $("#saison [data-carnet]").innerHTML = carnet();
+  },
+
+  mystere() {
+    const n = st.mystere.trouvee ? 4 : indices(), fini = st.mystere.trouvee;
+    bind("m-sub", fini ? "Bravo, tu as trouvé la borne cachée de la saison !" : `Chaque défi réussi débloque un indice. Fin de la saison dans ${finDans()} jours : avant la fin, les indices 1 et 2 seront donnés à tout le monde.`);
+    const cartes = [
+      ["Le quartier", `<p class="m-txt">${MYSTERE.quartier}</p>`],
+      ["L'énigme", `<p class="m-txt">« ${MYSTERE.enigme} »</p>`],
+      ["Vue floue du lieu", '<div class="m-map flou lmap" data-lmap="m-flou" aria-hidden="true"></div>'],
+      ["La zone", '<div class="m-map lmap" data-lmap="m-zone" aria-hidden="true"></div><p class="fine">La borne est quelque part dans ce cercle de 200 m.</p>'],
+    ];
+    const verrou = k => `<p class="m-lock"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg>Réussis encore ${k - n} défi${k - n > 1 ? "s" : ""} pour le voir</p>`;
+    $("[data-m-indices]").innerHTML = cartes.map(([t, c], k) => `<section class="card-a m-ind${k < n ? "" : " off"}"><h2><span class="m-num">${k + 1}</span>${t}</h2>${k < n ? c : verrou(k + 1)}</section>`).join("");
+    $("[data-m-fin]").innerHTML = fini
+      ? `<div class="reward"><div><small>Borne mystère trouvée</small><b>Tu es la ${st.mystere.rang}e personne à la trouver</b><small>Badge « Découvreur d'hiver n°${st.mystere.rang} » et coupon ajouté : ${gain(MYSTERE.recompense).toLowerCase()} chez ${partenaire_(MYSTERE.recompense.p).nom}.</small>
+         <button class="link sm" data-go="recompenses">Voir mes récompenses</button></div></div>`
+      : `<p class="sub center" role="status" aria-live="polite" data-bind="m-scan">Tu penses l'avoir trouvée ? Approche ton bracelet.</p><button class="btn" data-action="m-trouve">J'y suis : valider la borne mystère</button>`;
+    if (n >= 3) carteReelle($("[data-lmap=m-flou]"), (g, m) => m.setView(MYSTERE.ll, 18));
+    if (n >= 4) carteReelle($("[data-lmap=m-zone]"), (g, m) => {
+      L.circle(MYSTERE.zone, { radius: 200, color: "#4a86f7", weight: 2, fillColor: "#4a86f7", fillOpacity: .15, interactive: false }).addTo(g);
+      if (fini) L.marker(MYSTERE.ll, { interactive: false, icon: L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13], html: '<span class="pin-n ok">?</span>' }) }).addTo(g);
+      m.fitBounds(L.latLng(MYSTERE.zone).toBounds(440));
+    });
   },
 
   parcours() {
@@ -326,7 +397,7 @@ const RENDER = {
     const parts = filtre === "tout" || filtre === "partner" ? PARTENAIRES : [];
     $("[data-list=bornes]").innerHTML = bornes.map(b => { const ok = st.done.includes(b.id); return `<li><button data-borne="${b.id}">
       <span class="pin-ico${ok ? " ok" : ""}" aria-hidden="true">${b.n}</span>
-      <span class="grow"><b>${b.nom}</b><small>${b.quartier}${st.geo ? " · " + dist(b) : ""}</small></span>
+      <span class="grow"><b>${b.nom}</b><small>${b.quartier}${st.geo ? " · " + dist(b) : ""}${ok ? " · " + maitrise(b.id).nom.toLowerCase() : ""}</small></span>
       ${ok ? '<span class="done">Validée</span>' : '<svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg>'}</button></li>`; }).join("")
       + parts.map(p => `<li class="item"><span class="p-ico" aria-hidden="true">%</span><span class="grow"><b>${p.nom}</b><small>${offres(p)}</small></span></li>`).join("");
     carteReelle($("[data-lmap=carte]"), (g, m) => {
@@ -340,6 +411,7 @@ const RENDER = {
   },
 
   defis() {
+    $("#defis [data-saison-card]").innerHTML = saisonCarte();
     $("[data-list=defis]").innerHTML = DEFIS.map(d => {
       const f = Math.min(d.total, d.fait());
       if (d.premium && !st.premium) return `<li><button data-go="premium"><span class="grow"><b>${d.nom}</b><small>${d.info}</small><small class="fin">Défi exclusif Premium</small></span>
@@ -394,7 +466,11 @@ const RENDER = {
     bind("lost-txt", st.off ? "Réactiver mon bracelet" : "Bracelet perdu ou volé ? Le désactiver");
     $$("[data-perm]").forEach(i => { i.checked = !!st[i.dataset.perm]; });
     $("[data-clair]").checked = st.theme === "clair";
-    const badges = DEFIS.filter(d => d.fait() >= d.total).map(d => d.badge).concat(st.pct >= 100 ? ["La Rochelle complète"] : []);
+    const tit = titres(), ors = BORNES.filter(b => (maitrise(b.id) || {}).c === "or").length;
+    bind("p-maitrise", maitrisePct() + " %"); bind("p-or", ors); bind("p-leg", tit.length);
+    $("#profil [data-carnet]").innerHTML = carnet();
+    const badges = DEFIS.filter(d => d.fait() >= d.total).map(d => d.badge).concat(st.pct >= 100 ? ["La Rochelle complète"] : [], ors === BORNES.length ? ["Ville d'or"] : [],
+      st.mystere.trouvee ? [`Découvreur d'hiver n°${st.mystere.rang}`] : [], st.carnet.filter(c => c.niveau).map(c => `${c.nom} · ${c.niveau}`), tit.map(b => `Légende · ${b.nom}`));
     $("[data-badges]").innerHTML = badges.length ? badges.map(n => `<span class="badge"><svg class="i" aria-hidden="true"><use href="#i-cup"/></svg>${n}</span>`).join("")
       : '<p class="fine">Réussis un défi pour gagner ton premier badge.</p>';
   },
@@ -423,8 +499,11 @@ const ACTIONS = {
       boutons: ["Annuler", { txt: "Continuer", gras: true }],
     });
     if (c !== 1) return;
-    st = { ...DEFAUT, prenom: "Manon", niveau: "confirme", ready: true, paired: true, sante: true, geo: true, proches: true, notifs: true,
-      pct: MANON.length * PAS, done: [...MANON], next: "lanterne", semaine: 2,
+    st = { ...neuf(), prenom: "Manon", niveau: "confirme", ready: true, paired: true, sante: true, geo: true, proches: true, notifs: true,
+      pct: MANON.length * PAS, done: [...MANON], next: "lanterne", semaine: 3, inscrit: "2026-06-02",
+      valid: Object.fromEntries(MANON.map(id => [id, { horloge: 15, hotel: 4, marche: 3, sauveur: 2, chaine: 6, nicolas: 5 }[id] || 1])),
+      saison: { id: SAISON.id, valid: { hotel: "2026-12-03", marche: "2026-12-06", horloge: "2026-12-09" } },
+      carnet: [{ nom: "Automne 2026", niveau: "argent", n: 5, obj: 8 }],
       coupons: [coupon(PALIERS[1], 6), { ...coupon(PALIERS[0], 17), used: true, utilise: "24 novembre" }] };
     save(); go("accueil");
   },
@@ -527,6 +606,16 @@ const ACTIONS = {
     go("trajet");
   },
   analyse(t) { st.metrique = t.dataset.m; save(); go("analyse"); },
+  async "m-trouve"(btn) {
+    if (!st.proches && !(await demandeProches())) return;
+    btn.disabled = true; bind("m-scan", "Scan en cours… garde ton bracelet contre la borne.");
+    later(() => {
+      st.mystere = { trouvee: true, rang: MYSTERE.deja + 1, le: auj() };
+      st.coupons.unshift(coupon(MYSTERE.recompense)); save();
+      if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+      RENDER.mystere();
+    }, 1600);
+  },
   "pc-type"(t) { st.pc.type = t.dataset.type; st.parcours = null; save(); RENDER.parcours(); },
   "pc-creer"() {
     const { type, dep, km } = st.pc, arr = type === "boucle" ? dep : st.pc.arr;
@@ -552,16 +641,22 @@ const ACTIONS = {
       bind("scan-msg", "Autorise les appareils à proximité pour que le bracelet détecte la borne.");
       return demandeProches().then(ok => { if (ok) { bind("scan-msg", ""); ACTIONS.scan(btn); } });
     }
+    if (st.vjour[st.next] === auj()) return bind("scan-msg", "Déjà validée aujourd'hui. Reviens un autre jour : chaque jour compte pour la maîtrise.");
     btn.disabled = true; scr.classList.add("scan");
-    bind("scan-msg", "Scan en cours… garde ton bracelet contre la borne.");
+    bind("scan-msg", "Scan en cours… le bracelet vérifie que tu es à pied ou en course.");
     later(() => {
-      const b = st.next, neuf = !st.done.includes(b), avant = st.pct;
+      const b = st.next, neuf = !st.done.includes(b), avant = st.pct, nivAvant = maitrise(b), indAvant = indices(), objectif = saisonObjectif(), saisAvant = saisonFaites();
       if (neuf) { st.done.push(b); st.pct = Math.min(100, st.pct + PAS); st.semaine += 1; }
+      st.valid[b] = (st.valid[b] || 0) + 1; st.vjour[b] = auj();
+      const sais = SAISON.bornes.includes(b) && !st.saison.valid[b];
+      if (sais) st.saison.valid[b] = auj();
       const gagnes = neuf ? PALIERS.filter(x => avant < x.pct && st.pct >= x.pct) : [];
       gagnes.forEach(x => st.coupons.unshift(coupon(x)));
-      const reward = gagnes.length > 0;
+      const finSaison = sais && saisAvant < objectif && saisonFaites() >= objectif; // objectif de saison atteint : récompense de saison
+      if (finSaison) st.coupons.unshift(coupon(SAISON.recompense));
+      const reward = gagnes.length > 0 || finSaison, niv = maitrise(b);
       st.next = (suiteParcours() || prochaine()).id;
-      st.last = { id: b, reward, neuf }; save();
+      st.last = { id: b, reward, neuf, n: st.valid[b], niveau: niv !== nivAvant ? niv.nom : null, saison: sais, indice: !st.mystere.trouvee && indices() > indAvant }; save();
       if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
       go("confirmation");
     }, 1600);
@@ -572,7 +667,7 @@ const ACTIONS = {
     a.click(); URL.revokeObjectURL(a.href);
   },
   restart() { // bouton à côté du téléphone (ordinateur) : tout effacer et revoir le parcours complet
-    timers.forEach(clearTimeout); st = { ...DEFAUT }; save(); fermerIos(); filtre = "tout";
+    timers.forEach(clearTimeout); st = neuf(); save(); fermerIos(); filtre = "tout";
     $("#carousel").scrollLeft = 0; if ($("#aide").open) $("#aide").close();
     go("lancement", true);
   },
@@ -583,7 +678,7 @@ const ACTIONS = {
       boutons: ["Annuler", { txt: "Supprimer", rouge: true }],
     });
     if (c !== 1) return;
-    st = { ...DEFAUT }; save(); go("lancement");
+    st = neuf(); save(); go("lancement");
   },
 };
 // Fin de l'onboarding : la borne du jour dépend du profil (débutant : la plus proche ; confirmé : la Lanterne)
@@ -599,7 +694,7 @@ async function demandeProches() {
   return st.proches;
 }
 
-function pret() { st.ready = true; st.next = st.niveau === "debut" ? plusProche().id : "lanterne"; save(); go("accueil"); }
+function pret() { st.ready = true; st.inscrit = auj(); st.next = st.niveau === "debut" ? plusProche().id : "lanterne"; save(); go("accueil"); }
 const prochaine = () => st.niveau === "debut" ? plusProche() : (BORNES.find(x => !st.done.includes(x.id)) || BORNES[0]);
 const CODE = { ernest: "GLACE", yelo: "VELO", intersport: "INTER", paix: "CAFE" };
 function coupon(x, jours = 0) { // jours : coupon obtenu il y a n jours (compte existant)
@@ -731,6 +826,44 @@ const minutes = (b, allure) => Math.max(1, Math.round(route(b) * allure)); // al
 const plusProche = () => BORNES.filter(b => !st.done.includes(b.id)).sort((a, c) => route(a) - route(c))[0] || BORNES[0];
 const trajet = b => st.geo ? `${dist(b)} · ${minutes(b, 6)} min en courant` : `${b.quartier} · position désactivée`;
 const plan = b => st.niveau === "debut" ? `Boucle découverte de ${fr(Math.round(route(b) * 20) / 10)} km aller-retour` : "À glisser dans ta sortie longue";
+
+/* ---------- Saison, maîtrise, borne mystère ---------- */
+const auj = () => new Date().toISOString().slice(0, 10);
+const ecart = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5); // jours entre deux dates
+const finDans = () => Math.max(0, ecart(auj(), SAISON.fin));
+const saisonFaites = () => SAISON.bornes.filter(id => st.saison.valid[id]).length;
+const saisonObjectif = () => { // arrivé en cours de saison : objectif calculé sur le temps restant
+  const total = ecart(SAISON.debut, SAISON.fin), reste = ecart(st.inscrit && st.inscrit > SAISON.debut ? st.inscrit : SAISON.debut, SAISON.fin);
+  return Math.max(3, Math.min(SAISON.objectif, Math.ceil(SAISON.objectif * reste / total)));
+};
+const saisonPct = () => Math.min(100, Math.round(saisonFaites() / saisonObjectif() * 100));
+const saisonNiveau = p => p >= 100 ? "or" : p >= 60 ? "argent" : p >= 30 ? "bronze" : null;
+const maitrise = id => NIVEAUX.find(x => (st.valid[id] || 0) >= x.n);
+const prochainNiveau = id => { const v = st.valid[id] || 0, x = [...NIVEAUX].reverse().find(n => n.n > v); return x ? { ...x, reste: x.n - v } : null; };
+const maitrisePct = () => Math.round(BORNES.reduce((s, b) => s + ({ or: 3, argent: 2, bronze: 1 }[(maitrise(b.id) || {}).c] || 0), 0) / (BORNES.length * 3) * 100);
+const defisReussis = () => DEFIS.filter(d => (!d.premium || st.premium) && d.fait() >= d.total).length;
+const indices = () => Math.min(4, Math.max(defisReussis(), finDans() <= 14 ? 2 : finDans() <= 21 ? 1 : 0)); // fin de saison : indices 1 et 2 pour tous
+const medaille = c => `<span class="medal ${c || "aucun"}" aria-hidden="true"><svg class="i"><use href="#i-medal"/></svg></span>`;
+const PSEUDOS = ["Lucas.R", "Camille_17", "Ines.LR", "Hugo.court", "Lea.Minimes", "Nathan17", "Chloe.run", "Yanis_LR", "Manu.trail", "Sarah.B", "Tom.Pallice", "Jade.LR"];
+function legendes(id) { // top des passages sur 90 jours glissants, quelle que soit la vitesse (autres coureurs simulés dans le prototype)
+  let s = [...id].reduce((x, c) => (x * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const r = () => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296;
+  const top = PSEUDOS.map(p => [p, 1 + Math.floor(r() * 14), false]);
+  if (st.classement && st.valid[id]) top.push(["Toi", st.valid[id], true]);
+  return top.sort((x, y) => y[1] - x[1] || (y[2] ? 1 : 0) - (x[2] ? 1 : 0));
+}
+const titres = () => BORNES.filter(b => st.valid[b.id] && legendes(b.id)[0][2]);
+function saisonCarte() {
+  const f = Math.min(saisonFaites(), saisonObjectif()), o = saisonObjectif(), p = saisonPct(), niv = saisonNiveau(p), i = indices();
+  return `<button class="saison-card" data-go="saison"><span class="s-ico" aria-hidden="true"><svg class="i"><use href="#i-snow"/></svg></span>
+    <span class="grow"><small class="eyebrow">${SAISON.court} · fin dans ${finDans()} jours</small><b>${f}/${o} bornes de saison${niv ? ` · badge ${niv}` : ""}</b>
+    <span class="bar" aria-hidden="true"><i style="width:${p}%"></i></span>
+    <small>${st.mystere.trouvee ? "Borne mystère trouvée !" : `Borne mystère : ${i} indice${i > 1 ? "s" : ""} sur 4`}</small></span>
+    <svg class="i chev" aria-hidden="true"><use href="#i-chev"/></svg></button>`;
+}
+const carnet = () => [{ nom: SAISON.nom, niveau: saisonNiveau(saisonPct()), n: Math.min(saisonFaites(), saisonObjectif()), obj: saisonObjectif(), encours: true }, ...st.carnet]
+  .map(c => `<li class="item">${medaille(c.niveau)}<span class="grow"><b>${c.nom}</b><small>${c.n}/${c.obj} bornes${c.encours ? ` · fin dans ${finDans()} jours` : ""}</small></span>
+    <span class="done${c.niveau ? "" : " todo"}">${c.niveau ? "Badge " + c.niveau : c.encours ? "En cours" : "Pas de badge"}</span></li>`).join("");
 
 /* ---------- Créateur de parcours ----------
    Problème : passer par le plus de bornes non validées possible sans dépasser la distance voulue.
