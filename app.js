@@ -1136,5 +1136,9 @@ heure(); setInterval(heure, 10000);
 // Ordinateur : le faux iPhone (393 × 852) est réduit pour tenir dans la fenêtre
 function ajuster() { document.documentElement.style.setProperty("--s", Math.min(1, (innerHeight - 40) / 880, (innerWidth - 40) / 421).toFixed(3)); }
 addEventListener("resize", ajuster); ajuster();
-show(location.hash.slice(1) || "lancement");
+// Lien de démo (site, #lancement ou #onboarding) : on repart toujours de zéro ; Manon reste dans « J'ai déjà un compte ».
+// Un rechargement sur un autre écran (#accueil…) garde la progression.
+const depart = location.hash.slice(1);
+if (["", "lancement", "onboarding"].includes(depart)) { const theme = st.theme; st = neuf(); st.theme = theme; save(); }
+show(depart || "lancement");
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
