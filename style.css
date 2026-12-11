@@ -619,7 +619,7 @@ dialog .btn{margin-top:12px}
 /* Étape 6 de l'inscription : l'écran Premium avec deux choix côte à côte */
 body:not(.onb) [data-onb],body.onb [data-onb-hide]{display:none!important}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.duo .btn{margin:0;padding:0 12px}
+.duo .btn{margin:0;padding:8px 12px;font-size:15px;line-height:1.2}
 .scr-pro .duo .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
 .scr-pro .step{color:rgba(255,255,255,.72)}
 .scr-pro .progress i{background:rgba(255,255,255,.16)}
