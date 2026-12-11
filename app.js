@@ -104,7 +104,8 @@ function show(id) {
   tabs.classList.toggle("on", scr.classList.contains("has-tabs"));
   $$("button", tabs).forEach(b => { if (b.dataset.go === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $(".restart").hidden = id === "lancement";
-  document.body.dataset.scr = id; // couleur de la barre d'état du faux iPhone
+  document.body.dataset.scr = id;
+  document.body.classList.toggle("onb", !st.ready); // écran Premium = étape 6 tant que l'inscription n'est pas finie // couleur de la barre d'état du faux iPhone
   fermerIos();
   if (id === "position") chargerLeaflet().catch(() => {}); // précharge la vraie carte
   $('meta[name="theme-color"]').content = ["lancement", "onboarding", "premium"].includes(id) ? "#0b1220" : st.theme === "clair" ? "#f5f7fb" : "#0e1626";
@@ -357,9 +358,10 @@ const ACTIONS = {
       boutons: ["Ne pas autoriser", { txt: "Autoriser", gras: true }],
     });
     if (choix === null) return;
-    st.notifs = choix === 1; pret();
+    st.notifs = choix === 1; save(); go("premium");
   },
-  "notif-later"() { st.notifs = false; pret(); },
+  "notif-later"() { st.notifs = false; save(); go("premium"); },
+  "pro-skip"() { pret(); },
   async "pro-buy"() {
     const mois = $('input[name="plan"]:checked').value === "mois";
     const choix = await iosAlert({
@@ -369,7 +371,9 @@ const ACTIONS = {
     });
     if (choix !== 1) return;
     st.premium = true; st.plan = mois ? "mois" : "an"; save();
-    document.body.classList.toggle("is-pro", true); RENDER.premium();
+    document.body.classList.toggle("is-pro", true);
+    if (!st.ready) return pret(); // étape 6 de l'inscription : on entre dans l'app
+    RENDER.premium();
   },
   async "pro-manage"() {
     const c = await iosAlert({

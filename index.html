@@ -92,13 +92,13 @@
   </div>
 </section>
 
-<!-- Onboarding · étape 1 sur 5 : profil. Puis les autorisations (une par écran, chacune expliquée avant la demande iOS). -->
+<!-- Onboarding · étape 1 sur 6 : profil. Puis les autorisations (une par écran, chacune expliquée avant la demande iOS). -->
 <section class="scr" id="bienvenue" aria-labelledby="t-bienvenue">
   <header class="top">
     <button class="icon-btn" data-go="onboarding" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 1 sur 5</p><span class="spacer"></span>
+    <p class="step">Étape 1 sur 6</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i></i><i></i><i></i><i></i><i></i></div>
   <h1 id="t-bienvenue">Bienvenue !</h1>
   <p class="sub">Deux infos pour te proposer les bonnes bornes.</p>
 
@@ -121,14 +121,14 @@
   </div>
 </section>
 
-<!-- ============ 3 · APPAIRAGE (étape 2 sur 5) ============ -->
+<!-- ============ 3 · APPAIRAGE (étape 2 sur 6) ============ -->
 <!-- États (data-state) : permission → [alerte iOS Bluetooth] → recherche → trouve → connecte ; refus ou echec -->
 <section class="scr" id="appairage" aria-labelledby="t-appairage" data-state="permission">
   <header class="top">
     <button class="icon-btn" data-go="bienvenue" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 2 sur 5</p><span class="spacer"></span>
+    <p class="step">Étape 2 sur 6</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i></i></div>
   <h1 id="t-appairage">Connecte ton bracelet</h1>
   <p class="sub">Garde-le près de ton téléphone pendant quelques secondes.</p>
 
@@ -173,13 +173,13 @@
   </div>
 </section>
 
-<!-- Autorisations · étape 3 sur 5 : santé (données sensibles, RGPD art. 9 : consentement explicite) -->
+<!-- Autorisations · étape 3 sur 6 : santé (données sensibles, RGPD art. 9 : consentement explicite) -->
 <section class="scr" id="sante" aria-labelledby="t-sante">
   <header class="top">
     <button class="icon-btn" data-go="appairage" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 3 sur 5</p><span class="spacer"></span>
+    <p class="step">Étape 3 sur 6</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
   <h1 id="t-sante">Ton bracelet veille aussi sur ta santé</h1>
   <p class="sub">Relie-le à l'app Santé pour suivre ta forme au quotidien, pas seulement en courant.</p>
   <ul class="metrics">
@@ -198,13 +198,13 @@
   </div>
 </section>
 
-<!-- Autorisations · étape 4 sur 5 : position (alerte iOS avec la vraie carte) -->
+<!-- Autorisations · étape 4 sur 6 : position (alerte iOS avec la vraie carte) -->
 <section class="scr" id="position" aria-labelledby="t-position">
   <header class="top">
     <button class="icon-btn" data-go="sante" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 4 sur 5</p><span class="spacer"></span>
+    <p class="step">Étape 4 sur 6</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i></div>
   <h1 id="t-position">Trouve les bornes autour de toi</h1>
   <p class="sub">Ta position sert seulement à afficher les bornes proches et l'itinéraire.</p>
   <div class="loc-hero" aria-hidden="true"><i class="wave"></i><i class="wave"></i>
@@ -220,13 +220,13 @@
   </div>
 </section>
 
-<!-- Autorisations · étape 5 sur 5 : notifications -->
+<!-- Autorisations · étape 5 sur 6 : notifications -->
 <section class="scr" id="notifs" aria-labelledby="t-notifs">
   <header class="top">
     <button class="icon-btn" data-go="position" aria-label="Retour"><svg class="i"><use href="#i-back"/></svg></button>
-    <p class="step">Étape 5 sur 5</p><span class="spacer"></span>
+    <p class="step">Étape 5 sur 6</p><span class="spacer"></span>
   </header>
-  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
+  <div class="progress" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div>
   <h1 id="t-notifs">Ne rate aucune borne</h1>
   <p class="sub">On te prévient seulement quand ça vaut le coup. Deux ou trois fois par semaine, pas plus.</p>
   <div class="notif-demo" aria-label="Exemples de notifications">
@@ -433,8 +433,11 @@
 <!-- Premium (paywall façon Bevel) : comparatif gratuit / premium et formules. Prix : hypothèses du groupe. -->
 <section class="scr scr-pro" id="premium" aria-labelledby="t-premium">
   <header class="top">
-    <button class="icon-btn" data-action="back" aria-label="Fermer"><svg class="i"><use href="#i-x"/></svg></button><span class="spacer"></span>
+    <button class="icon-btn" data-action="back" aria-label="Fermer" data-onb-hide><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="icon-btn" data-go="notifs" aria-label="Retour" data-onb><svg class="i"><use href="#i-back"/></svg></button>
+    <p class="step" data-onb>Étape 6 sur 6</p><span class="spacer"></span>
   </header>
+  <div class="progress" aria-hidden="true" data-onb><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i></div>
   <p class="pro-tag"><svg class="i" aria-hidden="true"><use href="#i-star"/></svg>MoveLocal Premium</p>
   <h1 id="t-premium">Va plus loin que la carte</h1>
   <p class="sub">L'essentiel reste gratuit. Premium renforce chaque récompense, ajoute des défis exclusifs et des analyses avancées de ta forme.</p>
@@ -449,9 +452,14 @@
       <label class="plan"><input type="radio" name="plan" value="mois"><span><b>Mensuel</b><small>3,99 € par mois</small></span></label>
     </fieldset>
     <div class="actions">
-      <button class="btn" data-action="pro-buy" data-bind="pro-cta">S'abonner pour 29,99 €/an</button>
+      <button class="btn" data-action="pro-buy" data-bind="pro-cta" data-onb-hide>S'abonner pour 29,99 €/an</button>
+      <!-- Inscription : les deux choix ont le même poids (pas de bouton caché ni de lien minuscule) -->
+      <div class="duo" data-onb>
+        <button class="btn ghost" data-action="pro-skip">Rester gratuit</button>
+        <button class="btn" data-action="pro-buy">S'abonner</button>
+      </div>
       <p class="fine center">Renouvellement automatique, résiliable à tout moment dans Réglages.</p>
-      <div class="links-row"><button class="link sm" data-action="restore">Restaurer mes achats</button><button class="link sm" data-action="parrain">Parrainer un ami</button></div>
+      <div class="links-row"><button class="link sm" data-action="restore">Restaurer mes achats</button><button class="link sm" data-action="parrain" data-onb-hide>Parrainer un ami</button></div>
     </div>
   </div>
   <div data-pro="on">

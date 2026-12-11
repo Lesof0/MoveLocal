@@ -615,3 +615,12 @@ dialog .btn{margin-top:12px}
   [data-theme=light] body:not(:is([data-scr=lancement],[data-scr=onboarding],[data-scr=premium])) .home-ind{background:#0f1a33}
 }
 .pro-up{color:var(--blue-txt);font-weight:600}
+
+/* Étape 6 de l'inscription : l'écran Premium avec deux choix côte à côte */
+body:not(.onb) [data-onb],body.onb [data-onb-hide]{display:none!important}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo .btn{margin:0;padding:0 12px}
+.scr-pro .duo .btn.ghost{background:rgba(255,255,255,.12);color:#fff}
+.scr-pro .step{color:rgba(255,255,255,.72)}
+.scr-pro .progress i{background:rgba(255,255,255,.16)}
+.scr-pro .progress i.f{background:var(--blue)}
