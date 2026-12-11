@@ -176,6 +176,7 @@ input[type=text]:focus{outline:none;border-color:var(--blue-txt);background:var(
    Chronologie : particules 0–0,6 s · bracelet 0,35–1,25 s · onde 0,9 s · reflet 1,2–2,2 s · flottement ensuite. */
 [data-state=trouve] .radar,[data-state=connecte] .radar{opacity:0;transform:scale(.85)}
 .band-3d,.band-shadow,.band-glow,.sparks{display:none}
+.band-shadow{display:none!important} /* pas d'ombre sous le bracelet */
 [data-state=trouve] :is(.band-3d,.band-shadow,.band-glow,.sparks),[data-state=connecte] :is(.band-3d,.band-shadow,.band-glow,.sparks){display:block}
 .sparks{position:absolute;left:50%;top:50%;width:0;height:0}
 .sparks i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 10px 2px rgba(74,134,247,.6);
@@ -187,7 +188,7 @@ input[type=text]:focus{outline:none;border-color:var(--blue-txt);background:var(
 @keyframes glowin{0%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.1)}100%{transform:none}}
 .band-3d{position:absolute;left:50%;top:50%;width:250px;margin:-125px 0 0 -125px;
   animation:appear .9s .35s cubic-bezier(.2,.9,.25,1.15) both,bob 4.5s 1.25s ease-in-out infinite}
-.band-3d img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 14px rgba(15,26,51,.22))}
+.band-3d img{display:block;width:100%;height:auto}
 .shine{position:absolute;inset:0;-webkit-mask:url(bracelet.png) center/100% no-repeat;mask:url(bracelet.png) center/100% no-repeat;
   background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.8) 50%,transparent 58%) no-repeat;background-size:300% 100%;
   animation:shine 1s 1.2s ease-in-out both}
