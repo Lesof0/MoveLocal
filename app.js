@@ -46,7 +46,7 @@ const DEFIS = [ // chaque défi réussi donne un badge (visible dans Profil)
   { nom: "Inter-quartiers : Vieux-Port contre Minimes", info: "Chaque borne validée cette semaine compte pour ton quartier", fin: "Se termine dimanche", total: 5, fait: () => st.semaine, premium: true, badge: "Champion de quartier" },
   { nom: "La Rochelle médiévale", info: "Les 3 tours, la Grosse Horloge et la Porte Royale", fin: "Sans limite de temps", total: 5, fait: () => nb(["lanterne", "chaine", "nicolas", "horloge", "royale"]), premium: true, badge: "Rochelais médiéval" },
 ];
-// Comparatif de l'écran Premium : [fonction, incluse dans le gratuit ?]. Gratuit = carte, bornes, récompenses de base (Doc du groupe).
+// Comparatif de l'écran Premium : [fonction, incluse dans le plan standard ?]. Standard = carte, bornes, récompenses de base (Doc du groupe).
 const OFFRE = [
   ["Carte, bornes NFC et % de ville", 1],
   ["Récompenses des paliers chez les commerçants partenaires", 1],
@@ -283,7 +283,7 @@ const RENDER = {
     bind("initiale", (st.prenom || "M")[0].toUpperCase());
     bind("niveau-txt", st.niveau === "debut" ? "Je débute" : "Je cours déjà");
     bind("p-bornes", st.done.length); bind("p-km", fr(st.km)); bind("p-rew", st.coupons.length);
-    bind("pro-txt", st.premium ? (st.plan === "mois" ? "Premium · mensuel" : "Premium · annuel") : "Gratuit · découvrir Premium");
+    bind("pro-txt", st.premium ? (st.plan === "mois" ? "Premium · mensuel" : "Premium · annuel") : "Plan standard · découvrir Premium");
     bind("p-dev", st.off ? "ML-2047 · désactivé à distance" : "ML-2047 · batterie 82 % · synchronisé il y a 2 min");
     $$("[data-dev]").forEach(e => { e.hidden = (e.dataset.dev === "off") !== !!st.off; });
     bind("lost-txt", st.off ? "Réactiver mon bracelet" : "Bracelet perdu ou volé ? Le désactiver");
